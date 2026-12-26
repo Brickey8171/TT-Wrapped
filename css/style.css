@@ -700,3 +700,20 @@ dialog .acts {
 .install:empty {
   display: none;
 }
+
+/* Streamer-Modus */
+.lite svg {
+  width: 21px;
+  height: 21px;
+  margin-inline-end: 8px;
+}
+.streamer[aria-pressed='true'] {
+  background: var(--red);
+  color: #fff;
+}
+.knopf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: none;
+}

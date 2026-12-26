@@ -86,3 +86,14 @@ test('Vorjahr wird nur über denselben Zeitraum verglichen', () => {
   assert.deepEqual(x.prev.von, [9, 1]);
   assert.ok(x.prev.neu < o.watch.length / 2);
 });
+
+test('Namen in Suchen werden für den Streamer-Modus erkannt', () => {
+  const daten = beispiel(2027);
+  daten['Your Activity'].Searches.SearchList.push({
+    Date: '2027-12-01 12:00:00',
+    SearchTerm: 'mia.beispiel lustig',
+  });
+  const { namen } = core.stats(core.fromJSON(daten), 2027);
+  assert.ok(namen.includes('mia.beispiel'));
+  assert.ok(!namen.includes('katzen.tv'));
+});

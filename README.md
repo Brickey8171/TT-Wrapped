@@ -20,7 +20,8 @@ Dein Jahr auf TikTok als Rückblick zum Durchwischen. Du wählst deinen TikTok-D
 - **Nur was passt:** Fehlen die Daten für eine Karte, wird sie weggelassen.
 - **Alle Formate:** `.zip`, `.json` und `.txt`.
 - **Als App:** lässt sich installieren und läuft nach dem ersten Öffnen ohne Internet.
-- **Zum Teilen:** macht aus der letzten Karte ein Bild. Namen und einzelne Suchen kannst du ausblenden.
+- **Zum Teilen:** macht aus der letzten Karte ein Bild. Einzelne Suchen kannst du ausblenden.
+- **Streamer-Modus:** ein Knopf blendet alle Nutzernamen aus, auch deinen eigenen und solche in Suchen, Kommentaren und im Bild. Er lässt sich schon vor dem Import einschalten.
 - **Zwei Sprachen:** Deutsch, auf Knopfdruck auch Englisch.
 
 ## So bekommst du deine Datei
@@ -42,7 +43,7 @@ Dein Jahr auf TikTok als Rückblick zum Durchwischen. Du wählst deinen TikTok-D
 - Deine Datei wird nur in deinem Browser gelesen und nirgends hochgeladen.
 - Eine Content Security Policy in der `index.html` verbietet dem Browser Verbindungen zu fremden Servern.
 - Schriften und Bibliotheken liegen im Repo. Es gibt keine Cookies, keine Werbung und kein Tracking.
-- Gespeichert werden nur deine Sprachwahl und die Dateien der App selbst, damit sie offline läuft. Deine Auswertung ist weg, sobald du die Seite schließt.
+- Gespeichert werden nur deine Sprachwahl, die Streamer-Einstellung und die Dateien der App selbst, damit sie offline läuft. Deine Auswertung ist weg, sobald du die Seite schließt.
 - Beim Öffnen der Seite sieht der Anbieter des Hostings, hier GitHub, wie bei jeder Website deine IP-Adresse.
 
 ## Selbst hosten mit GitHub Pages

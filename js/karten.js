@@ -1,7 +1,28 @@
 // Weitere Karten: persönliche Seiten und Seiten für Streamer.
 // Jede Funktion gibt eine fertige Karte zurück oder '' wenn die Daten fehlen.
 function weitereKarten(h) {
-  const { S, tr, N, esc, day, at, pl, lang, R, T, brick, ground, cloud, cat, rings, scene, sec, farben } = h;
+  const {
+    S,
+    tr,
+    N,
+    esc,
+    day,
+    at,
+    pl,
+    lang,
+    R,
+    T,
+    brick,
+    ground,
+    cloud,
+    cat,
+    rings,
+    scene,
+    sec,
+    farben,
+    txt,
+    streamer,
+  } = h;
   const { INK, RED, SKY, PINK, SUN } = farben;
   const x = S.x || {},
     mid = 'text-anchor="middle"',
@@ -254,13 +275,13 @@ function weitereKarten(h) {
         kopf(
           'Your search words',
           'Deine Suchwörter',
-          `“${esc(w[0][0])}” turned up in ${N(mx)} searches, more than any other word. Tap a brick to take it out.`,
-          `„${esc(w[0][0])}“ steckt in ${N(mx)} Suchen, öfter als jedes andere Wort. Tipp einen Ziegel an, um ihn herauszunehmen.`,
+          `“${txt(w[0][0])}” turned up in ${N(mx)} searches, more than any other word. Tap a brick to take it out.`,
+          `„${txt(w[0][0])}“ steckt in ${N(mx)} Suchen, öfter als jedes andere Wort. Tipp einen Ziegel an, um ihn herauszunehmen.`,
         ),
         `<div class="s"><div class="mauer">${w
           .map(([t, n], i) => {
             const c = f[(i * 5 + 1) % 6];
-            return `<button data-w="${i}" style="--g:${n};background-color:${c};color:${c == RED || c == '#2c3a9b' ? '#fff' : INK};font-size:${Math.round(15 + (n / mx) * 17)}px">${esc(t)}<small>${N(n)}</small></button>`;
+            return `<button data-w="${i}" style="--g:${n};background-color:${c};color:${c == RED || c == '#2c3a9b' ? '#fff' : INK};font-size:${Math.round(15 + (n / mx) * 17)}px">${txt(t)}<small>${N(n)}</small></button>`;
           })
           .join('')}</div></div>`,
       );
@@ -280,7 +301,7 @@ function weitereKarten(h) {
         `<div class="s"><svg class="mond" viewBox="0 0 360 74" aria-hidden="true">${sterne(14)}<path d="M300 4a32 32 0 1 0 24 54 27 27 0 0 1-24-54z" fill="${SUN}"/></svg><ul class="nacht">${n.list
           .map(
             ([t, u, d], i) =>
-              `<li><b class="f">${u}</b><span>${esc(t)}<small>${day(d)}</small></span><button data-n="${i}" aria-label="${tr('Hide this search', 'Diese Suche ausblenden')}">×</button></li>`,
+              `<li><b class="f">${u}</b><span>${txt(t)}<small>${day(d)}</small></span><button data-n="${i}" aria-label="${tr('Hide this search', 'Diese Suche ausblenden')}">×</button></li>`,
           )
           .join('')}</ul></div>`,
       );
@@ -341,8 +362,7 @@ function weitereKarten(h) {
           `${at(f.h)} war zuerst da`,
           `You’ve followed them since ${dt}, longer than anyone else on your list of ${N(f.n)}. New this year: ${N(f.neu)}.`,
           `Seit ${dt} folgst du diesem Account, länger als allen anderen auf deiner Liste mit ${N(f.n)}. Neu in diesem Jahr: ${N(f.neu)}.`,
-        ) +
-          `<p><button class="lite" data-hide aria-pressed="${h.hide}">${h.hide ? tr('Show names', 'Namen zeigen') : tr('Hide names', 'Namen ausblenden')}</button></p>`,
+        ) + `<p>${streamer()}</p>`,
         scene(
           'treue',
           tr('An old tree with a heart carved into it', 'Ein alter Baum mit einem eingeritzten Herz'),
@@ -506,8 +526,8 @@ function weitereKarten(h) {
         kopf(
           'Your biggest stream',
           'Dein größter Stream',
-          `${N(t.view)} views on ${day(t.d)}.${t.title ? ` It was called “${esc(t.title)}”.` : ''}${s.n > 1 ? ` All your streams together reached ${N(s.view)}.` : ''}`,
-          `${N(t.view)} Aufrufe am ${day(t.d)}.${t.title ? ` Er hieß „${esc(t.title)}“.` : ''}${s.n > 1 ? ` Alle Streams zusammen kamen auf ${N(s.view)}.` : ''}`,
+          `${N(t.view)} views on ${day(t.d)}.${t.title ? ` It was called “${txt(t.title)}”.` : ''}${s.n > 1 ? ` All your streams together reached ${N(s.view)}.` : ''}`,
+          `${N(t.view)} Aufrufe am ${day(t.d)}.${t.title ? ` Er hieß „${txt(t.title)}“.` : ''}${s.n > 1 ? ` Alle Streams zusammen kamen auf ${N(s.view)}.` : ''}`,
         ),
         scene(
           'publikum',

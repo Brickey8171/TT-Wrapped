@@ -554,7 +554,28 @@ function stats(o, year) {
   s.saved = Y(o.saved).length;
   if (lk.length) s.likes = { n: lk.length, since: di(lk[0][0]) };
   s.x = extras(o, s, w, Y, di);
+  s.namen = namenIn(o, s);
   return s;
+}
+// Nutzernamen, die in gezeigten Suchen, Kommentaren oder Titeln vorkommen.
+// Der Streamer-Modus macht sie dort unkenntlich.
+function namenIn(o, s) {
+  const x = s.x,
+    text = [
+      ...(s.search?.list || []).map((r) => r[0]),
+      ...(x.words || []).map((r) => r[0]),
+      ...(x.night?.list || []).map((r) => r[0]),
+      ...(s.comments?.moods || []).map((m) => m.quote || ''),
+      x.stream?.top.title || '',
+    ]
+      .join('\n')
+      .toLowerCase(),
+    nah = [o.user, o.name, ...o.dms.map((r) => r[1]), ...(o.gifts || []).map((r) => r[2])],
+    fern = [...(o.follow || []), ...(o.fans || [])].map((r) => r[1]),
+    teile = nah.flatMap((n) => String(n || '').split(/[._\d\s]+/)).filter((n) => n.length >= 5);
+  return [...new Set([...nah, ...fern, ...teile].map((n) => String(n || '').toLowerCase()))]
+    .filter((n) => n.length >= 3 && n != 'n/a' && text.includes(n))
+    .sort((a, b) => b.length - a.length);
 }
 // Häufige Wörter ohne Aussage, Deutsch und Englisch
 const FUELL = new Set(

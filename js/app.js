@@ -72,7 +72,13 @@
             : n[lang] || n;
   const toggle = () => `<button class="lite" data-lang>${tr('Auf Deutsch', 'In English')}</button>`;
   let S = null,
-    hide = false,
+    hide = (() => {
+      try {
+        return localStorage.getItem('tt-wrapped-streamer') == '1';
+      } catch {
+        return false;
+      }
+    })(),
     cur = 0,
     io;
   const day = (i, w) =>
@@ -81,7 +87,20 @@
       month: 'long',
       ...(w ? { weekday: 'long' } : {}),
     });
-  const at = (h) => '@' + (hide ? '•••••' : esc(h)),
+  // Streamer-Modus: blendet alle Nutzernamen aus, auch den eigenen
+  const PUNKTE = '•••••',
+    ich = () => (hide ? '' : S.name),
+    mask = (t) => {
+      if (!hide) return String(t);
+      let r = String(t).replace(/@[\p{L}\d._]+/gu, '@' + PUNKTE);
+      for (const n of S?.namen || [])
+        r = r.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), PUNKTE);
+      return r;
+    },
+    txt = (t) => esc(mask(t)),
+    streamer = () =>
+      `<button class="lite streamer" data-hide aria-pressed="${hide}">${ic(I.eye)}${hide ? tr('Streamer: on', 'Streamer: an') : 'Streamer'}</button>`;
+  const at = (h) => '@' + (hide ? PUNKTE : esc(h)),
     pl = (n, w) => (lang == 'de' ? `${N(n)} ${PL[w][n == 1 ? 0 : 1]}` : `${N(n)} ${w}${n == 1 ? '' : 's'}`);
   // Zeichnen
   const INK = '#171c4d',
@@ -261,17 +280,17 @@
 <li>${ic(I.phone)}<div><b>${tr('Everything happens on your device', 'Alles passiert auf deinem Gerät')}</b><p>${tr('Your browser opens the file and does all the counting.', 'Dein Browser öffnet die Datei und zählt alles selbst.')}</p></div></li>
 <li>${ic(I.nocloud)}<div><b>${tr('Nothing gets uploaded', 'Nichts wird hochgeladen')}</b><p>${tr('Your file isn’t sent to any server. After the first visit, it even works without internet.', 'Deine Datei geht an keinen Server. Nach dem ersten Öffnen läuft alles sogar ohne Internet.')}</p></div></li>
 <li>${ic(I.eye)}<div><b>${tr('Nobody else sees it', 'Niemand sonst sieht es')}</b><p>${tr('Not even the person who sent you this page.', 'Auch nicht die Person, die dir diese Seite geschickt hat.')}</p></div></li>
-<li>${ic(I.bin)}<div><b>${tr('Close the page and it’s gone', 'Seite zu, Daten weg')}</b><p>${tr('Only your language choice is remembered.', 'Gemerkt wird nur deine Sprache.')}</p></div></li></ul>`;
+<li>${ic(I.bin)}<div><b>${tr('Close the page and it’s gone', 'Seite zu, Daten weg')}</b><p>${tr('Only your language and the Streamer setting are remembered.', 'Gemerkt werden nur deine Sprache und die Streamer-Einstellung.')}</p></div></li></ul>`;
   const importer = (
     home,
   ) => `<div class="acts"><label for="file" class="btn" data-pick role="button" tabindex="0">${ic(I.up)}${tr('Choose your TikTok file', 'TikTok-Datei wählen')}</label></div><p id="msg" role="status"></p><p class="hint">${tr('.zip, .json or .txt', '.zip, .json oder .txt')}</p><p class="safe">${ic(I.lock)}<span>${tr('Runs on your device. Nothing gets uploaded.', 'Läuft auf deinem Gerät. Nichts wird hochgeladen.')}</span></p>
-${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get your file', 'So bekommst du die Datei')}</button>${toggle()}</div>` : `<details><summary>${tr('How to get your file', 'So bekommst du deine Datei')}</summary>${guide()}</details><details><summary>${tr('What happens to your data', 'Was mit deinen Daten passiert')}</summary>${local()}</details><div class="install acts"></div>`}`;
+${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get your file', 'So bekommst du die Datei')}</button>${toggle()}${streamer()}</div>` : `<details><summary>${tr('How to get your file', 'So bekommst du deine Datei')}</summary>${guide()}</details><details><summary>${tr('What happens to your data', 'Was mit deinen Daten passiert')}</summary>${local()}</details><div class="install acts"></div>`}`;
 
   // Die Kommentar-Karte: eine Zeichnung pro Kommentar-Typ
   const chat = (c) => {
     const L = c.moods,
       m = L[(S.mood || 0) % L.length],
-      q = m.quote ? tr(`“${esc(m.quote)}”`, `„${esc(m.quote)}“`) : '',
+      q = m.quote ? tr(`“${txt(m.quote)}”`, `„${txt(m.quote)}“`) : '',
       base = ground(390, INK),
       lab = 'text-anchor="middle"';
     const W = (h, p, s, col = 'red') =>
@@ -296,7 +315,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
                 `You left ${pl(c.n, 'comment')} and named ${c.lands.length} countries.`,
                 `${pl(c.n, 'comment')}, und ${c.lands.length} Länder kommen darin vor.`,
               )) +
-            (c.quote ? tr(` “${esc(c.quote)}”, for example.`, ` Zum Beispiel: „${esc(c.quote)}“`) : ''),
+            (c.quote ? tr(` “${txt(c.quote)}”, for example.`, ` Zum Beispiel: „${txt(c.quote)}“`) : ''),
           paper(
             c.lands
               .slice(0, 20)
@@ -456,12 +475,12 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
             Array.from(
               { length: Math.min(m.hits, 14) },
               (_, i) =>
-                `<span class="${i % 4 == 0 ? 'l' : i % 3 == 0 ? 'r' : ''}" style="--r:${[-6, 4, -2, 7, -4][i % 5]}deg;--c:${['#cf3527', '#171c4d', '#1f6f43', '#2c3a9b', '#a8326a'][(i * 2) % 5]}">${esc(m.quote)}</span>`,
+                `<span class="${i % 4 == 0 ? 'l' : i % 3 == 0 ? 'r' : ''}" style="--r:${[-6, 4, -2, 7, -4][i % 5]}deg;--c:${['#cf3527', '#171c4d', '#1f6f43', '#2c3a9b', '#a8326a'][(i * 2) % 5]}">${txt(m.quote)}</span>`,
             ).join(''),
           ),
         ),
       short: () => {
-        const s = [...m.quote].slice(0, 16).join(''),
+        const s = [...mask(m.quote)].slice(0, 16).join(''),
           w = Math.max(58, [...s].length * 11 + 30);
         return W(
           tr('You keep it short', 'Du hältst dich kurz'),
@@ -483,7 +502,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         W(
           tr('You write essays', 'Du schreibst Romane'),
           `${tr(`Your typical comment runs to ${N(m.mid)} characters. Here’s one in full.`, `Ein typischer Kommentar von dir hat ${N(m.mid)} Zeichen. Hier ist einer in voller Länge.`)}`,
-          `<div class="s"><div class="note">${esc(m.quote)}</div></div>`,
+          `<div class="s"><div class="note">${txt(m.quote)}</div></div>`,
         ),
       top: () =>
         W(
@@ -491,7 +510,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
           c.n > 1
             ? tr('This was one of your longest.', 'Das war einer deiner längsten.')
             : tr('Just the one, but here it is.', 'Nur der eine, aber hier ist er.'),
-          `<div class="s"><div class="bub">${esc(m.quote)}</div></div>`,
+          `<div class="s"><div class="bub">${txt(m.quote)}</div></div>`,
         ),
       none: () => {
         let b = '';
@@ -557,7 +576,8 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         at,
         pl,
         lang,
-        hide,
+        txt,
+        streamer,
         R,
         T,
         brick,
@@ -572,7 +592,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
     o.push(
       sec(
         'sky',
-        `<h1>${s.name ? tr(`${esc(s.name)}’s ${s.year} on TikTok`, `${esc(s.name)}: dein ${s.year} auf TikTok`) : tr(`Your ${s.year} on TikTok`, `Dein ${s.year} auf TikTok`)}</h1><p>${all ? tr(`You watched something every single day from ${day(s.from)} to ${day(s.days.length - 1)}.`, `Vom ${day(s.from)} bis zum ${day(s.days.length - 1)} hast du jeden einzelnen Tag etwas geschaut.`) : tr(`You watched on ${N(s.on)} of ${N(s.span)} days, with a best run of ${pl(s.streak, 'day')} in a row.`, `Du warst an ${N(s.on)} von ${N(s.span)} Tagen da. Deine längste Serie: ${pl(s.streak, 'day')} am Stück.`)}</p><p id="read" aria-live="polite">${tr('One brick is one day. Darker means more videos. Tap one.', 'Ein Ziegel ist ein Tag. Je dunkler, desto mehr Videos. Tipp einen an.')}</p><p>${toggle()}</p>`,
+        `<h1>${ich() ? tr(`${esc(s.name)}’s ${s.year} on TikTok`, `${esc(s.name)}: dein ${s.year} auf TikTok`) : tr(`Your ${s.year} on TikTok`, `Dein ${s.year} auf TikTok`)}</h1><p>${all ? tr(`You watched something every single day from ${day(s.from)} to ${day(s.days.length - 1)}.`, `Vom ${day(s.from)} bis zum ${day(s.days.length - 1)} hast du jeden einzelnen Tag etwas geschaut.`) : tr(`You watched on ${N(s.on)} of ${N(s.span)} days, with a best run of ${pl(s.streak, 'day')} in a row.`, `Du warst an ${N(s.on)} von ${N(s.span)} Tagen da. Deine längste Serie: ${pl(s.streak, 'day')} am Stück.`)}</p><p id="read" aria-live="polite">${tr('One brick is one day. Darker means more videos. Tap one.', 'Ein Ziegel ist ein Tag. Je dunkler, desto mehr Videos. Tipp einen an.')}</p><p class="knopf">${toggle()} ${streamer()}</p>`,
         scene(
           'wall',
           tr(
@@ -785,7 +805,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         sec(
           'sky',
           `${tr(`<h2>Explain these searches</h2><p>You made ${N(s.search.n)} this year. Tap × to hide any you’d rather keep to yourself.</p>`, `<h2>Was hast du da gesucht?</h2><p>${s.search.n == 1 ? 'Eine Suche' : N(s.search.n) + ' Suchen'} in diesem Jahr. Mit × blendest du aus, was niemand sehen soll.</p>`)}`,
-          `<div class="s"><ul id="q" class="q">${s.search.list.map(([t, n, d], i) => `<li><svg viewBox="0 0 22 22" width="22" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="${RED}" stroke-width="3"/><path d="m14 14 6 6" stroke="${RED}" stroke-width="3.5" stroke-linecap="round"/></svg><span>${esc(t)}<small>${esc([note(n), d == null ? '' : day(d)].filter((x) => x).join(', '))}</small></span><button data-x="${i}" aria-label="${tr('Hide this search', 'Diese Suche ausblenden')}">×</button></li>`).join('')}</ul></div>`,
+          `<div class="s"><ul id="q" class="q">${s.search.list.map(([t, n, d], i) => `<li><svg viewBox="0 0 22 22" width="22" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="${RED}" stroke-width="3"/><path d="m14 14 6 6" stroke="${RED}" stroke-width="3.5" stroke-linecap="round"/></svg><span>${txt(t)}<small>${esc([note(n), d == null ? '' : day(d)].filter((x) => x).join(', '))}</small></span><button data-x="${i}" aria-label="${tr('Hide this search', 'Diese Suche ausblenden')}">×</button></li>`).join('')}</ul></div>`,
         ),
       );
     o.push(X.woerter(), X.nachtsuche());
@@ -883,7 +903,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       o.push(
         sec(
           'pink',
-          `${tr(`<h2>Your TikTok person is ${at(f.h)}</h2><p>${N(f.n)} messages since ${day(f.since)}${f.streak > 6 ? `, with ${N(f.streak)} days in a row${f.live ? ' and counting' : ' at your best'}` : ''}. You sent ${N(f.sent)} videos and got ${N(f.got)} back.</p>`, `<h2>Dein TikTok-Mensch ist ${at(f.h)}</h2><p>${N(f.n)} Nachrichten seit dem ${day(f.since)}${f.streak > 6 ? `, ${f.live ? `zuletzt ${N(f.streak)} Tage am Stück` : `bis zu ${N(f.streak)} Tage am Stück`}` : ''}. Videos: ${N(f.sent)} geschickt, ${N(f.got)} bekommen.</p>`)}${f.next.length ? `<p>${tr('Next: ', 'Danach: ')}${f.next.map(([h, n]) => `${at(h)} ${tr('with', 'mit')} ${N(n)}`).join(tr(' and ', ' und '))}.</p>` : ''}<p><button class="lite" data-hide aria-pressed="${hide}">${hide ? tr('Show names', 'Namen zeigen') : tr('Hide names', 'Namen ausblenden')}</button></p>`,
+          `${tr(`<h2>Your TikTok person is ${at(f.h)}</h2><p>${N(f.n)} messages since ${day(f.since)}${f.streak > 6 ? `, with ${N(f.streak)} days in a row${f.live ? ' and counting' : ' at your best'}` : ''}. You sent ${N(f.sent)} videos and got ${N(f.got)} back.</p>`, `<h2>Dein TikTok-Mensch ist ${at(f.h)}</h2><p>${N(f.n)} Nachrichten seit dem ${day(f.since)}${f.streak > 6 ? `, ${f.live ? `zuletzt ${N(f.streak)} Tage am Stück` : `bis zu ${N(f.streak)} Tage am Stück`}` : ''}. Videos: ${N(f.sent)} geschickt, ${N(f.got)} bekommen.</p>`)}${f.next.length ? `<p>${tr('Next: ', 'Danach: ')}${f.next.map(([h, n]) => `${at(h)} ${tr('with', 'mit')} ${N(n)}`).join(tr(' and ', ' und '))}.</p>` : ''}<p>${streamer()}</p>`,
           scene(
             'saw',
             tr(
@@ -969,7 +989,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         sec(
           'sun',
           '',
-          `<div class="s solo"><div id="card">${strip}<div><p>${s.name ? esc(s.name) + ', ' + tr('your', 'dein') : tr('Your', 'Dein')} ${tr(`${s.year} type is`, `Typ ${s.year}:`)}</p><h2>${ty}</h2><p>${wy}</p><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div>${s.wink ? `<p>${esc(s.wink[lang])}</p>` : ''}<div class="acts"><button id="mk">${tr(`Turn into a picture`, `In ein Bild verwandeln`)}</button></div></div>`,
+          `<div class="s solo"><div id="card">${strip}<div><p>${ich() ? esc(s.name) + ', ' + tr('your', 'dein') : tr('Your', 'Dein')} ${tr(`${s.year} type is`, `Typ ${s.year}:`)}</p><h2>${ty}</h2><p>${wy}</p><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div>${s.wink ? `<p>${esc(s.wink[lang])}</p>` : ''}<div class="acts"><button id="mk">${tr(`Turn into a picture`, `In ein Bild verwandeln`)}</button></div></div>`,
         ).replace('<div class="t"></div>', ''),
       );
       o.push(
@@ -1051,7 +1071,6 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
     const ys = years(raw);
     S = stats(raw, y);
     S.others = ys.filter((k) => k != y);
-    hide = false;
     draw();
   }
   async function load(files) {
@@ -1181,7 +1200,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
     x.globalAlpha = 1;
     x.fillStyle = INK;
     let z = 92;
-    const h = S.name
+    const h = ich()
       ? tr(`${S.name}’s ${S.year}`, `${S.name}: ${S.year}`)
       : tr(`My ${S.year}`, `Mein ${S.year}`);
     do F((z -= 4), 1);
@@ -1274,6 +1293,9 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       scrollTo({ top: y, behavior: 'instant' });
     } else if ('hide' in t.dataset) {
       hide = !hide;
+      try {
+        localStorage.setItem('tt-wrapped-streamer', hide ? '1' : '0');
+      } catch {}
       const y = scrollY;
       draw(false);
       scrollTo({ top: y, behavior: 'instant' });
