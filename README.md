@@ -4,7 +4,7 @@
 
 Dein Jahr auf TikTok als Rückblick zum Durchwischen. Du wählst deinen TikTok-Datenexport aus, und die App macht daraus Karte für Karte dein persönliches Wrapped.
 
-**App öffnen: <https://brickey8171.github.io/TT-Wrapped/>** (sobald GitHub Pages eingerichtet ist)
+**App öffnen: <https://brickey8171.github.io/TT-Wrapped/>**
 
 ![Zwölf Karten aus einem Rückblick mit erfundenen Daten](docs/uebersicht.png)
 
