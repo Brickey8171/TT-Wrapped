@@ -81,8 +81,8 @@ function weitereKarten(h) {
         kopf(
           `Your thumb covered ${zahl} km`,
           `Dein Daumen lief ${zahl} km`,
-          `That’s how far you scrolled if one swipe is 14 cm. About ${pr}% of the videos were gone within 3 seconds.`,
-          `So weit hast du gescrollt, wenn ein Wisch 14 cm lang ist. Rund ${pr} % der Videos waren nach 3 Sekunden schon wieder weg.`,
+          `That’s how far you scrolled if one swipe is 8 cm. About ${pr}% of the videos were gone within 3 seconds.`,
+          `So weit hast du gescrollt, wenn ein Wisch 8 cm lang ist. Rund ${pr} % der Videos waren nach 3 Sekunden schon wieder weg.`,
         ),
         scene(
           'daumen',
@@ -618,6 +618,175 @@ function weitereKarten(h) {
             F(181, 300, N(p.n), 60, `${mid} style="fill:${SUN}"`) +
             T(181, 334, S.year, 20, weiss) +
             cat(312, 386, 1.8),
+        ),
+      );
+    },
+
+    // ---- Für alle, die selbst posten ----
+    treppchen() {
+      const p = x.posts;
+      if (!p || p.best.length < 3 || !p.best[2].like) return '';
+      const [a, b, c] = p.best,
+        stufe = (px, H, e, nr, f) => {
+          let s = '';
+          for (let i = 0; i < H / 20; i++)
+            for (let j = 0; j < 3; j++)
+              s += brick(px + j * 39 + (i % 2 ? 5 : 0), 385 - (i + 1) * 20, 37, 18, f);
+          return (
+            s +
+            `<circle cx="${px + 60}" cy="${385 - H / 2}" r="21" fill="#fff"/>` +
+            F(px + 60, 385 - H / 2 + 9, nr, 25, dunkel) +
+            cat(px + 32, 386 - H, 1.35) +
+            F(px + 60, 386 - H - 72, N(e.like), 21, mid) +
+            T(px + 60, 408, day(e.d), 13, weiss)
+          );
+        },
+        url = (e, t) =>
+          e.id
+            ? `<a href="https://www.tiktokv.com/share/video/${esc(e.id)}/" target="_blank" rel="noopener">${t}</a>`
+            : t;
+      return sec(
+        'red',
+        kopf(
+          'Your three biggest hits',
+          'Deine drei größten Hits',
+          `These got the most likes. Watch ${url(a, 'number 1')}, ${url(b, 'number 2')} or ${url(c, 'number 3')}.`,
+          `Diese Videos bekamen die meisten Likes. Ansehen: ${url(a, 'Platz 1')}, ${url(b, 'Platz 2')}, ${url(c, 'Platz 3')}.`,
+        ),
+        scene(
+          'treppchen',
+          tr('Three cats on a podium: ', 'Drei Katzen auf einem Treppchen: ') +
+            p.best.map((e) => e.like).join(', '),
+          rings(200, 90, 62, '#ff7a63') +
+            ground(385, INK) +
+            stufe(8, 120, b, 2, SKY) +
+            stufe(270, 80, c, 3, PINK) +
+            stufe(139, 200, a, 1, SUN),
+        ),
+      );
+    },
+
+    uploads() {
+      const p = x.posts;
+      if (!p || p.n < 5) return '';
+      const mx = Math.max(...p.monate),
+        mon = p.monate.map((_, i) =>
+          new Date(2000, i, 1)
+            .toLocaleDateString(lang == 'de' ? 'de-DE' : 'en-GB', { month: 'short' })
+            .replace('.', ''),
+        );
+      let b = '';
+      for (let z = 0; z < 3; z++) {
+        const y = 40 + z * 122;
+        b += R(-3000, y, 7000, 108, INK);
+        for (let i = -4; i < 24; i++)
+          b +=
+            R(i * 24 + 5, y + 6, 13, 10, '#fff', 'rx="2"') + R(i * 24 + 5, y + 92, 13, 10, '#fff', 'rx="2"');
+        for (let c = 0; c < 4; c++) {
+          const m = z * 4 + c,
+            n = p.monate[m],
+            f = n == mx ? RED : n ? SUN : '#3a4180';
+          b +=
+            R(8 + c * 98, y + 22, 90, 64, f, 'rx="5"') +
+            F(53 + c * 98, y + 58, N(n), 27, n == mx || !n ? weiss : dunkel) +
+            T(53 + c * 98, y + 77, mon[m], 13, n == mx || !n ? weiss : dunkel);
+        }
+      }
+      return sec(
+        'pink',
+        kopf(
+          `${tageLang[p.tag]} is upload day`,
+          `${tageLang[p.tag]} ist Upload-Tag`,
+          `That’s when you post most often, and usually in the hour from ${p.stunde}:00. The film shows your videos per month.`,
+          `Da postest du am häufigsten, meistens zwischen ${p.stunde} und ${p.stunde + 1} Uhr. Der Film zeigt deine Videos pro Monat.`,
+        ),
+        scene(
+          'uploads',
+          tr('A film strip with videos per month: ', 'Ein Filmstreifen mit Videos pro Monat: ') +
+            p.monate.map((n, i) => `${mon[i]} ${n}`).join(', '),
+          b,
+          1,
+        ),
+      );
+    },
+
+    verlauf() {
+      const p = x.posts;
+      if (!p || p.reihe.length < 5 || !p.top.like) return '';
+      const L = p.reihe,
+        mx = Math.max(...L.map((e) => e[1]), 1),
+        w = 384 / L.length,
+        i0 = L.findIndex((e) => e[1] == mx),
+        av = Math.round(p.like / p.n),
+        y0 = 385 - (av / mx) * 280;
+      let b = '';
+      L.forEach(([, n], i) => {
+        const H = Math.max(6, (n / mx) * 280),
+          k = Math.max(1, Math.round(H / 13));
+        for (let j = 0; j < k; j++)
+          b += brick(
+            8 + i * w,
+            385 - ((j + 1) * H) / k,
+            w - 2.5,
+            H / k - 1.5,
+            i == i0 ? SUN : n > av ? '#ff8a78' : SKY,
+          );
+      });
+      const cx = Math.min(330, Math.max(4, 8 + i0 * w + w / 2 - 22));
+      return sec(
+        'ink',
+        kopf(
+          `${N(av)} likes per video`,
+          `${N(av)} Likes pro Video`,
+          `That’s your average. Each tower is one of your ${p.n > L.length ? `latest ${L.length} ` : ''}videos, and the line marks the average.`,
+          `Das ist dein Durchschnitt. Jeder Turm ist eines deiner ${p.n > L.length ? `letzten ${L.length} ` : ''}Videos, die Linie zeigt den Schnitt.`,
+        ),
+        scene(
+          'verlauf',
+          tr('Likes per video: ', 'Likes pro Video: ') + L.map((e) => e[1]).join(', '),
+          sterne() +
+            ground(385, '#0d1136') +
+            b +
+            `<path d="M-3000 ${y0.toFixed(1)}H3400" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6"/>` +
+            `<circle cx="${cx + 22}" cy="72" r="34" fill="#2c3a9b"/>` +
+            cat(cx, 106, 1.1) +
+            T(12, 408, day(L[0][0]), 14, 'style="fill:#fff"') +
+            T(388, 408, day(L[L.length - 1][0]), 14, 'text-anchor="end" style="fill:#fff"'),
+        ),
+      );
+    },
+
+    fans() {
+      const f = x.fans;
+      if (!f) return '';
+      const k = f.n < 50 ? 9 : f.n < 1000 ? 18 : 27;
+      let b = '';
+      for (let r = 0, i = 0; r < 3; r++)
+        for (let c = 0; c < 9 && i < k; c++, i++)
+          b += cat(-12 + c * 48 + (r % 2 ? 22 : 0), 322 + r * 34, 1.3).replaceAll(
+            INK,
+            ['#4a56b8', '#2c3a9b', INK][r],
+          );
+      return sec(
+        'sky',
+        kopf(
+          `${N(f.n)} new followers`,
+          `${N(f.n)} neue Follower`,
+          `Most of them arrived on ${day(f.top[0])}: ${N(f.top[1])} in one day. Your list now has ${N(f.all)}.`,
+          `Die meisten kamen am ${day(f.top[0])}: ${N(f.top[1])} an einem Tag. Auf deiner Liste stehen jetzt ${N(f.all)}.`,
+        ),
+        scene(
+          'fans',
+          tr('Cats gathering under a sign', 'Katzen versammeln sich unter einem Schild'),
+          rings(330, 50, 28, SUN) +
+            cloud(10, 30, 0.8) +
+            ground(290, '#4f9a4d') +
+            R(92, 150, 12, 150, '#8a5a2b') +
+            R(296, 150, 12, 150, '#8a5a2b') +
+            R(56, 96, 288, 104, '#6d441d', 'rx="10"') +
+            R(64, 104, 272, 88, '#a86a30', 'rx="6"') +
+            F(200, 166, '+' + N(f.n), 46, weiss) +
+            b,
         ),
       );
     },

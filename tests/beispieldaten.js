@@ -66,6 +66,14 @@ function beispiel(jahr, streamer = false) {
           UserName: u,
         })),
       },
+      Follower: {
+        FansList: streamer
+          ? Array.from({ length: 214 }, (_, i) => ({
+              Date: `${jahr}-${zwei(1 + (i % 7 ? i % 11 : 6))}-${zwei(1 + (i % 7 ? (i * 3) % 27 : 15))} 1${i % 9}:00:00`,
+              UserName: `fan${i}`,
+            }))
+          : [],
+      },
       'Profile Info': { ProfileMap: { userName: 'ziegelfan', displayName: 'Alex' } },
     },
     'Your Activity': {

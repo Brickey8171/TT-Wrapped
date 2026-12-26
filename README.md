@@ -15,7 +15,8 @@ Dein Jahr auf TikTok als Rückblick zum Durchwischen. Du wählst deinen TikTok-D
 - **Jedes Jahr:** Das Jahr kommt aus deiner Datei. Deckt sie mehrere Jahre ab, kannst du wechseln.
 - **Viele Karten:** gesehene Videos, geschätzte Stunden, Stoßzeit, stärkster Tag, Suchen, Kommentare, meistgesehenes Video, dein TikTok-Mensch, Münzen und dein Typ.
 - **Persönliche Seiten:** dein erstes Video des Jahres, gescrollte Kilometer, dein TikTok-Wochentag, längste Sitzung und längste Pause, besondere Tage, Suchwörter, Suchen nach Mitternacht, gespeicherte Videos, dein ältester Follow und der Vergleich mit dem Vorjahr.
-- **Für Streamer:** Zeit auf Sendung, größter Stream, Herzen und Sendeplan. Wer selbst postet, bekommt eine Seite zu seinen Videos.
+- **Für Streamer:** Zeit auf Sendung, größter Stream, Herzen und Sendeplan.
+- **Für Creator:** alle Videos und Likes, die drei größten Hits, Upload-Tag, Likes pro Video und neue Follower.
 - **Nur was passt:** Fehlen die Daten für eine Karte, wird sie weggelassen.
 - **Alle Formate:** `.zip`, `.json` und `.txt`.
 - **Als App:** lässt sich installieren und läuft nach dem ersten Öffnen ohne Internet.
@@ -81,7 +82,7 @@ Neue Dateien, die offline da sein sollen, gehören in die Liste `DATEIEN` in `sw
 - TikTok liefert keine Wiedergabezeit. Die Stunden sind aus den Abständen zwischen den Videos geschätzt: höchstens 2 Minuten pro Video, und ab 10 Minuten zählt es als Pause.
 - Manche Listen im Export, zum Beispiel Likes, reichen möglicherweise nicht das ganze Jahr zurück.
 - Das Alter eines Videos wird aus seiner ID berechnet.
-- Die gescrollten Kilometer rechnen mit 14 cm pro Video.
+- Die gescrollten Kilometer rechnen mit 8 cm pro Video.
 - Das Vorjahr wird nur über Tage verglichen, die aus beiden Jahren in der Datei stecken.
 - Aufrufe, Likes und Schenkende von LIVEs sind die Zahlen aus dem Export, zusammengezählt über alle Streams.
 

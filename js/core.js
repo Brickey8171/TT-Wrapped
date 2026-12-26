@@ -15,6 +15,7 @@ const WANT = {
   buys: /purchases\.txt$/i,
   profile: /profile info(rmation)?\.txt$/i,
   follow: /(^|\/)following\.txt$/i,
+  fans: /(^|\/)follower\.txt$/i,
   lives: /watch live history\.txt$/i,
   golive: /(^|\/)go live history\.txt$/i,
   posts: /(^|\/)posts\.txt$/i,
@@ -73,6 +74,7 @@ function fromText(f) {
       o.dms.push([pd(m[1]), chat, m[2], /tiktokv?\.com\/.*video/.test(m[3])]);
   }
   o.follow = recs(f.follow, new RegExp(S + 'Username: (.*)', 'g'));
+  o.fans = recs(f.fans, new RegExp(S + 'Username: (.*)', 'g'));
   o.lives = [...(f.lives || '').matchAll(/^Date and time: (.*)$/gm)]
     .map((m) => [pd(m[1])])
     .filter((r) => r[0]);
@@ -149,6 +151,8 @@ function guessText(files) {
       o.gifts.push(
         ...R.filter((b) => b.length == 3 && /^\d+$/.test(v(b[1]))).map((b) => [d(b), +v(b[1]), v(b[2])]),
       );
+    else if (f.length == 2 && /^follower/i.test(name.split('/').pop()) && /^\S+$/.test(v(f[1])))
+      o.fans = R.map((b) => [d(b), v(b[1])]);
     else if (
       f.length == 2 &&
       /following|folge ich|gefolgt|abonnier/i.test(name.split('/').pop()) &&
@@ -202,6 +206,7 @@ function fromJSON(j) {
     comments: list(/^comments?$/i, /^comment$/i),
   };
   o.follow = list(/^following( list)?$/i, /user/i);
+  o.fans = list(/^follower( list)?$/i, /user/i);
   o.lives = Object.values(find(j, /^watch ?live ?map$/i) || {})
     .map((v) => [pd(v?.WatchTime)])
     .filter((r) => r[0]);
@@ -589,7 +594,7 @@ function extras(o, s, w, Y, di) {
       a = i;
     }
   }
-  x.swipe = { km: (w.length * 0.14) / 1000, kurz: kurz / w.length };
+  x.swipe = { km: (w.length * 0.08) / 1000, kurz: kurz / w.length };
   const min = Math.round((w[bin[1]][0] - w[bin[0]][0]) / 6e4);
   if (min >= 20)
     x.binge = {
@@ -727,12 +732,30 @@ function extras(o, s, w, Y, di) {
   // Für alle, die selbst posten
   const po = Y(o.posts || []);
   if (po.length) {
-    const b = po.reduce((m, r) => (r[2] > m[2] ? r : m));
+    const b = po.reduce((m, r) => (r[2] > m[2] ? r : m)),
+      zaehle = (k, f) => po.reduce((m, r) => (m[f(r[0])]++, m), Array(k).fill(0)),
+      wt = zaehle(7, (d) => (d.getDay() + 6) % 7),
+      st = zaehle(24, (d) => d.getHours());
     x.posts = {
       n: po.length,
       like: po.reduce((m, r) => m + r[2], 0),
       top: { d: di(b[0]), like: b[2], id: vid(b[1]) },
+      best: [...po]
+        .sort((m, r) => r[2] - m[2])
+        .slice(0, 3)
+        .map((r) => ({ d: di(r[0]), like: r[2], id: vid(r[1]) })),
+      monate: zaehle(12, (d) => d.getMonth()),
+      tag: wt.indexOf(Math.max(...wt)),
+      stunde: st.indexOf(Math.max(...st)),
+      reihe: po.slice(-24).map((r) => [di(r[0]), r[2]]),
     };
+  }
+  const fans = Y(o.fans || []);
+  if (fans.length >= 10) {
+    const t = {};
+    fans.forEach(([d]) => (t[di(d)] = (t[di(d)] || 0) + 1));
+    const b = Object.entries(t).reduce((m, r) => (r[1] > m[1] ? r : m));
+    x.fans = { n: fans.length, all: o.fans.filter((r) => r[0] < ende).length, top: [+b[0], b[1]] };
   }
   return x;
 }

@@ -154,6 +154,14 @@
           `Du hast nicht nur zugeschaut, du warst ${N(s.x.stream.n)}-mal selbst live.`,
         ),
       ];
+    if (s.x?.posts?.n >= 10)
+      return [
+        tr('The studio', 'Das Studio'),
+        tr(
+          `You didn’t just scroll, you posted ${N(s.x.posts.n)} videos.`,
+          `Du hast nicht nur gescrollt, du hast ${N(s.x.posts.n)} Videos gepostet.`,
+        ),
+      ];
     if (n > 0.15)
       return [
         tr('The night shift', 'Die Nachtschicht'),
@@ -924,7 +932,18 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
-    o.push(X.zuschauen(), X.sendung(), X.publikum(), X.herzen(), X.sendeplan(), X.posts());
+    o.push(
+      X.zuschauen(),
+      X.sendung(),
+      X.publikum(),
+      X.herzen(),
+      X.sendeplan(),
+      X.posts(),
+      X.treppchen(),
+      X.uploads(),
+      X.verlauf(),
+      X.fans(),
+    );
     {
       const [ty, wy] = type(),
         L = [

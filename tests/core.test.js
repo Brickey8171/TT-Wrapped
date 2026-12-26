@@ -61,6 +61,15 @@ test('Eigene LIVEs und Beiträge werden ausgewertet', () => {
   );
   assert.equal(x.posts.n, 31);
   assert.equal(x.live.n, 22);
+  assert.equal(
+    x.posts.monate.reduce((a, b) => a + b, 0),
+    31,
+  );
+  assert.ok(x.posts.best[0].like >= x.posts.best[1].like && x.posts.best[1].like >= x.posts.best[2].like);
+  assert.equal(x.fans.n, 214);
+  assert.ok(
+    Math.abs(x.swipe.km - (daten['Your Activity']['Watch History'].VideoList.length * 8) / 1e5) < 1e-6,
+  );
 });
 
 test('Ohne eigene LIVEs gibt es keine Streamer-Seiten', () => {
