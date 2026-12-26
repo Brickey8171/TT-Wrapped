@@ -14,7 +14,33 @@ const WANT = {
   dms: /direct messages\.txt$/i,
   buys: /purchases\.txt$/i,
   profile: /profile info(rmation)?\.txt$/i,
+  follow: /(^|\/)following\.txt$/i,
+  lives: /watch live history\.txt$/i,
+  golive: /(^|\/)go live history\.txt$/i,
+  posts: /(^|\/)posts\.txt$/i,
 };
+const zahl = (s) => +String(s ?? '').replace(/[^\d]/g, '') || 0;
+// Ein LIVE aus dem Export: Beginn, Dauer in Minuten, Aufrufe, Likes, Schenkende, Titel
+function sendung(a, b, dauer, view, like, gifter, title) {
+  const m = /(\d+):(\d\d):(\d\d)/.exec(dauer || '');
+  let min =
+    a && b
+      ? (b - a) / 6e4
+      : m
+        ? m[1] * 60 + +m[2]
+        : /min/i.test(dauer || '')
+          ? zahl(dauer)
+          : zahl(dauer) / 60;
+  if (!(min > 0 && min < 2880)) min = 0;
+  return {
+    d: a,
+    min,
+    view: zahl(view),
+    like: zahl(like),
+    gifter: zahl(gifter),
+    title: /^(N\/A|none)?$/i.test(title || '') ? '' : title,
+  };
+}
 function fromText(f) {
   // f: {watch:'…', search:'…', …}
   const recs = (t, re) => {
@@ -46,6 +72,29 @@ function fromText(f) {
     else if ((m = /^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)(?: UTC)? (\S+?): (.*)$/.exec(l)))
       o.dms.push([pd(m[1]), chat, m[2], /tiktokv?\.com\/.*video/.test(m[3])]);
   }
+  o.follow = recs(f.follow, new RegExp(S + 'Username: (.*)', 'g'));
+  o.lives = [...(f.lives || '').matchAll(/^Date and time: (.*)$/gm)]
+    .map((m) => [pd(m[1])])
+    .filter((r) => r[0]);
+  const bloecke = (t) =>
+    (t || '')
+      .replace(/\r/g, '')
+      .split(/\n\s*\n/)
+      .filter((b) => pd(b));
+  const feld = (b, k) => (new RegExp('^[^:\\n]*(?:' + k + ')[^:\\n]*: *(.*)$', 'mi').exec(b) || [])[1] || '';
+  o.golive = bloecke(f.golive).map((b) => {
+    const z = b.match(/\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d/g);
+    return sendung(
+      pd(z[0]),
+      pd(z[1]),
+      feld(b, 'duration'),
+      feld(b, 'view'),
+      feld(b, 'like'),
+      feld(b, 'gifter'),
+      feld(b, 'title'),
+    );
+  });
+  o.posts = bloecke(f.posts).map((b) => [pd(b), feld(b, 'link'), zahl(feld(b, 'like'))]);
   const p = (k) => (new RegExp('^' + k + ': *(.*)$', 'mi').exec(f.profile || '') || [])[1]?.trim() || '';
   o.user = p('User ?name');
   o.name = p('Nick ?name') || o.user;
@@ -102,6 +151,12 @@ function guessText(files) {
       );
     else if (
       f.length == 2 &&
+      /following|folge ich|gefolgt|abonnier/i.test(name.split('/').pop()) &&
+      /^\S+$/.test(v(f[1]))
+    )
+      o.follow = R.map((b) => [d(b), v(b[1])]);
+    else if (
+      f.length == 2 &&
       /such|search|b[uú]s|recherch|ricerc|cerca|pesquis|zoek|arama|szukaj|keres/i.test(
         lab + name.split('/').pop(),
       )
@@ -146,6 +201,26 @@ function fromJSON(j) {
     saved: list(/^favorite videos$/i, /link/i),
     comments: list(/^comments?$/i, /^comment$/i),
   };
+  o.follow = list(/^following( list)?$/i, /user/i);
+  o.lives = Object.values(find(j, /^watch ?live ?map$/i) || {})
+    .map((v) => [pd(v?.WatchTime)])
+    .filter((r) => r[0]);
+  o.golive = (arr(find(j, /^go live history$/i)) || [])
+    .map((r) =>
+      sendung(
+        pd(get(r, /start ?time/i)),
+        pd(get(r, /end ?time/i)),
+        get(r, /duration/i),
+        get(r, /total ?view/i),
+        get(r, /total ?like/i),
+        get(r, /gifter/i),
+        get(r, /title/i),
+      ),
+    )
+    .filter((r) => r.d);
+  o.posts = (arr(find(j, /^(posts|videos)$/i)) || [])
+    .map((r) => [pd(get(r, /^date$/i)), get(r, /^link$/i) || '', zahl(get(r, /^likes?/i))])
+    .filter((r) => r[0]);
   o.gifts = (arr(find(j, /^send ?gifts?/i)) || [])
     .map((r) => [pd(get(r, /^date$/i)), +get(r, /amount/i) || 0, get(r, /user/i) || ''])
     .filter((r) => r[0] && r[1]);
@@ -473,6 +548,192 @@ function stats(o, year) {
   const lk = Y(o.likes);
   s.saved = Y(o.saved).length;
   if (lk.length) s.likes = { n: lk.length, since: di(lk[0][0]) };
+  s.x = extras(o, s, w, Y, di);
   return s;
+}
+// Häufige Wörter ohne Aussage, Deutsch und Englisch
+const FUELL = new Set(
+  'the and for you are was were with this that what how who why when where which from into out off now new old get got did does not can his her him she they them all one two has had have will your our its just like more most than then too very about after before over under between part video videos viral guy meaning happened back original tiktok scene full best fyp edit der die das den dem des ein eine einen einem einer und oder ist sind war mit von vom zum zur für auf aus bei nach vor über unter wie was wer wann warum welche welcher welches nicht auch noch nur ich mich mir dich dir sie wir ihr mein dein kein keine man hat haben wird werden kann doch mal teil neue neuer neues alle alles beim ins'.split(
+    ' ',
+  ),
+);
+// Zusätzliche, persönlichere Auswertungen. Was nicht genug Daten hat, fehlt einfach.
+function extras(o, s, w, Y, di) {
+  const x = {},
+    zwei = (n) => String(n).padStart(2, '0'),
+    uhr = (d) => zwei(d.getHours()) + ':' + zwei(d.getMinutes()),
+    mw = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  // Erstes, rundes und letztes Video
+  const meil = [100000, 50000, 25000, 10000, 5000, 1000, 500, 100].find((m) => m < w.length * 0.95);
+  const punkt = (i) => ({ nr: i + 1, d: di(w[i][0]), t: uhr(w[i][0]), id: vid(w[i][1]) });
+  if (meil) x.first = [punkt(0), punkt(meil - 1), punkt(w.length - 1)];
+  // Wochentage, Montag zuerst
+  const tag = Array.from({ length: 7 }, () => [0, 0]);
+  s.days.slice(s.from).forEach((n, i) => {
+    const t = tag[(new Date(s.year, 0, 1 + s.from + i).getDay() + 6) % 7];
+    t[0] += n;
+    t[1]++;
+  });
+  if (s.span >= 14) x.week = tag.map(([n, k]) => Math.round(n / (k || 1)));
+  // Abstände: Wischen, längste Sitzung, längste Pause
+  let kurz = 0,
+    a = 0,
+    bin = [0, 0],
+    pause = [0, 0];
+  for (let i = 1; i <= w.length; i++) {
+    const g = i < w.length ? (w[i][0] - w[i - 1][0]) / 1000 : Infinity;
+    if (g <= 3) kurz++;
+    if (i < w.length && g > pause[0]) pause = [g, i];
+    if (g > 300) {
+      if (w[i - 1][0] - w[a][0] > w[bin[1]][0] - w[bin[0]][0]) bin = [a, i - 1];
+      a = i;
+    }
+  }
+  x.swipe = { km: (w.length * 0.14) / 1000, kurz: kurz / w.length };
+  const min = Math.round((w[bin[1]][0] - w[bin[0]][0]) / 6e4);
+  if (min >= 20)
+    x.binge = {
+      min,
+      n: bin[1] - bin[0] + 1,
+      d: di(w[bin[0]][0]),
+      a: uhr(w[bin[0]][0]),
+      b: uhr(w[bin[1]][0]),
+    };
+  if (pause[0] > 36e3)
+    x.pause = {
+      h: Math.round(pause[0] / 3600),
+      d: di(w[pause[1] - 1][0]),
+      a: uhr(w[pause[1] - 1][0]),
+      e: di(w[pause[1]][0]),
+      b: uhr(w[pause[1]][0]),
+    };
+  // Suchwörter und Suchen nach Mitternacht
+  const q = Y(o.search),
+    wort = {};
+  q.forEach(([, t]) =>
+    new Set(t.toLowerCase().match(/\p{L}{3,}/gu) || []).forEach((k) => {
+      if (!FUELL.has(k)) wort[k] = (wort[k] || 0) + 1;
+    }),
+  );
+  const top = Object.entries(wort)
+    .filter((e) => e[1] > 1)
+    .sort((m, n) => n[1] - m[1])
+    .slice(0, 16);
+  if (top.length >= 6) x.words = top;
+  const nacht = new Map();
+  q.filter(([d, t]) => d.getHours() < 5 && /\p{L}{3,}/u.test(t) && t.length < 70).forEach(([d, t]) =>
+    nacht.set(t.toLowerCase(), [t, uhr(d), di(d)]),
+  );
+  const nl = [...nacht.values()];
+  if (nl.length >= 3)
+    x.night = {
+      n: nl.length,
+      list: nl
+        .sort((m, n) => n[0].split(' ').length - m[0].split(' ').length || (n[1] > m[1] ? 1 : -1))
+        .slice(0, 5)
+        .sort((m, n) => (m[1] > n[1] ? 1 : -1)),
+    };
+  // Besondere Tage
+  const fest = [
+    ['xmas', 11, 24],
+    ['valentin', 1, 14],
+    ['halloween', 9, 31],
+    ['neujahr', 0, 1],
+    ['silvester', 11, 31],
+    ['april', 3, 1],
+  ]
+    .map(([k, m, d]) => [k, di(new Date(s.year, m, d))])
+    .filter(([, i]) => i >= s.from && i < s.days.length)
+    .slice(0, 4)
+    .map(([k, i]) => [k, i, s.days[i]]);
+  if (fest.length >= 2)
+    x.fest = {
+      avg: Math.round(s.days.slice(s.from).reduce((m, n) => m + n, 0) / s.span),
+      list: fest.sort((m, n) => m[1] - n[1]),
+    };
+  // Gespeichert und wirklich noch einmal angesehen
+  const sv = Y(o.saved);
+  if (sv.length >= 10) {
+    const letzt = {};
+    w.forEach(([d, l]) => (letzt[vid(l)] = d));
+    x.loot = { n: sv.length, again: sv.filter(([d, l]) => letzt[vid(l)] - d > 36e5).length };
+  }
+  // Wem du am längsten folgst
+  const ende = new Date(s.year + 1, 0, 1),
+    fo = (o.follow || []).filter(([d, u]) => d < ende && u && u != 'N/A').sort((m, n) => m[0] - n[0]);
+  if (fo.length >= 5)
+    x.follow = {
+      h: fo[0][1],
+      t: +fo[0][0],
+      n: (o.follow || []).filter((r) => r[0] < ende).length,
+      neu: Y(o.follow).length,
+    };
+  // Gleicher Zeitraum im Vorjahr
+  const alt = o.watch.filter((r) => r[0].getFullYear() == s.year - 1);
+  if (alt.length > 100) {
+    const idx = (d) => mw.slice(0, d.getMonth()).reduce((m, n) => m + n, 0) + d.getDate(),
+      von = Math.max(
+        alt.reduce((m, r) => Math.min(m, idx(r[0])), 999),
+        idx(new Date(s.year, 0, 1 + s.from)),
+      ),
+      bis = Math.min(
+        alt.reduce((m, r) => Math.max(m, idx(r[0])), 0),
+        idx(new Date(s.year, 0, s.days.length)),
+      ),
+      zahl2 = (l) => l.filter((r) => idx(r[0]) >= von && idx(r[0]) <= bis).length;
+    const n0 = zahl2(alt),
+      n1 = zahl2(w);
+    let m = 0,
+      rest = von;
+    while (rest > mw[m]) rest -= mw[m++];
+    let m2 = 0,
+      rest2 = bis;
+    while (rest2 > mw[m2]) rest2 -= mw[m2++];
+    if (bis - von >= 29 && n0 > 100 && n1 > 100)
+      x.prev = { alt: n0, neu: n1, von: [m, rest], bis: [m2, rest2] };
+  }
+  // LIVE geschaut
+  const lv = Y(o.lives || []);
+  if (lv.length >= 5) {
+    const h = Array(24).fill(0);
+    lv.forEach(([d]) => h[d.getHours()]++);
+    x.live = { n: lv.length, h: h.indexOf(Math.max(...h)), since: di(lv[0][0]) };
+  }
+  // Für Streamer: eigene LIVEs
+  const go = (o.golive || []).filter((r) => r.d && r.d.getFullYear() == s.year).sort((m, n) => m.d - n.d);
+  if (go.length) {
+    const sum = (k) => go.reduce((m, r) => m + r[k], 0),
+      max = (k) => go.reduce((m, r) => (r[k] > m[k] ? r : m)),
+      kurzform = (r) => ({
+        d: di(r.d),
+        min: Math.round(r.min),
+        view: r.view,
+        like: r.like,
+        title: String(r.title || '').slice(0, 80),
+      }),
+      plan = Array.from({ length: 7 }, () => [0, 0, 0, 0]);
+    go.forEach((r) => plan[(r.d.getDay() + 6) % 7][Math.floor(r.d.getHours() / 6)]++);
+    x.stream = {
+      n: go.length,
+      min: Math.round(sum('min')),
+      view: sum('view'),
+      like: sum('like'),
+      gifter: sum('gifter'),
+      lang: kurzform(max('min')),
+      top: kurzform(max('view')),
+      plan,
+    };
+  }
+  // Für alle, die selbst posten
+  const po = Y(o.posts || []);
+  if (po.length) {
+    const b = po.reduce((m, r) => (r[2] > m[2] ? r : m));
+    x.posts = {
+      n: po.length,
+      like: po.reduce((m, r) => m + r[2], 0),
+      top: { d: di(b[0]), like: b[2], id: vid(b[1]) },
+    };
+  }
+  return x;
 }
 if (typeof module != 'undefined') module.exports = { guessText, fromText, fromJSON, stats, years, WANT };

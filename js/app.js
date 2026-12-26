@@ -146,6 +146,14 @@
           'Du siehst ein fremdes Video und sagst den Leuten, woher sie kommen.',
         ),
       ];
+    if (s.x?.stream?.n >= 5)
+      return [
+        tr('The live show', 'Die Live-Show'),
+        tr(
+          `You didn’t just watch, you went live ${N(s.x.stream.n)} times.`,
+          `Du hast nicht nur zugeschaut, du warst ${N(s.x.stream.n)}-mal selbst live.`,
+        ),
+      ];
     if (n > 0.15)
       return [
         tr('The night shift', 'Die Nachtschicht'),
@@ -531,7 +539,28 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       D = s.days.slice(s.from),
       rows = Math.ceil(D.length / 14),
       top = 400 - rows * 11.5,
-      all = s.on == s.span;
+      all = s.on == s.span,
+      X = weitereKarten({
+        S,
+        tr,
+        N,
+        esc,
+        day,
+        at,
+        pl,
+        lang,
+        hide,
+        R,
+        T,
+        brick,
+        ground,
+        cloud,
+        cat,
+        rings,
+        scene,
+        sec,
+        farben: { INK, RED, SKY, PINK, SUN },
+      });
     o.push(
       sec(
         'sky',
@@ -551,6 +580,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       ),
     );
+    o.push(X.start());
     {
       const m = s.total * 0.065,
         P = TOPS.find((x) => x[0] >= m) || TOPS[7],
@@ -602,6 +632,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.vorjahr());
     {
       const mx = Math.max(...s.months, 1),
         MN = 'JFMAMJJASOND',
@@ -659,6 +690,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.daumen());
     {
       const [pk, tt] = why(),
         mx = s.hours[pk],
@@ -701,6 +733,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.woche());
     {
       const pile = (n, x, w, base, c) => {
           const bw = w / c,
@@ -738,14 +771,16 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.sitzung(), X.pause(), X.festtage());
     if (s.search?.list.length)
       o.push(
         sec(
           'sky',
           `${tr(`<h2>Explain these searches</h2><p>You made ${N(s.search.n)} this year. Tap × to hide any you’d rather keep to yourself.</p>`, `<h2>Was hast du da gesucht?</h2><p>${s.search.n == 1 ? 'Eine Suche' : N(s.search.n) + ' Suchen'} in diesem Jahr. Mit × blendest du aus, was niemand sehen soll.</p>`)}`,
-          `<div class="s"><ul id="q">${s.search.list.map(([t, n, d], i) => `<li><svg viewBox="0 0 22 22" width="22" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="${RED}" stroke-width="3"/><path d="m14 14 6 6" stroke="${RED}" stroke-width="3.5" stroke-linecap="round"/></svg><span>${esc(t)}<small>${esc([note(n), d == null ? '' : day(d)].filter((x) => x).join(', '))}</small></span><button data-x="${i}" aria-label="${tr('Hide this search', 'Diese Suche ausblenden')}">×</button></li>`).join('')}</ul></div>`,
+          `<div class="s"><ul id="q" class="q">${s.search.list.map(([t, n, d], i) => `<li><svg viewBox="0 0 22 22" width="22" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="${RED}" stroke-width="3"/><path d="m14 14 6 6" stroke="${RED}" stroke-width="3.5" stroke-linecap="round"/></svg><span>${esc(t)}<small>${esc([note(n), d == null ? '' : day(d)].filter((x) => x).join(', '))}</small></span><button data-x="${i}" aria-label="${tr('Hide this search', 'Diese Suche ausblenden')}">×</button></li>`).join('')}</ul></div>`,
         ),
       );
+    o.push(X.woerter(), X.nachtsuche());
     if (s.comments?.moods?.length) o.push(chat(s.comments));
     if (s.replay) {
       const r = s.replay,
@@ -788,7 +823,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
           sec0 < 60
             ? [sec0, tr('seconds', 'Sekunden')]
             : sec0 < 3600
-              ? [Math.round(sec0 / 60), tr('minutes', 'Minuten')]
+              ? [Math.round(sec0 / 60), sec0 < 90 ? tr('minute', 'Minute') : tr('minutes', 'Minuten')]
               : [Math.round(sec0 / 3600), tr('hours', 'Stunden')],
         fr = Math.min(L[0] / (sec0 >= 3600 ? 24 : 60), 0.999),
         a = fr * 2 * Math.PI,
@@ -822,6 +857,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.schatz());
     if (s.friend && s.friend.n >= 10 && s.friend.sent + s.friend.got) {
       const f = s.friend,
         tot = f.sent + f.got || 1,
@@ -857,6 +893,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.treue());
     if (s.gifts) {
       const g = s.gifts,
         m = Math.max(...g.on.map((x) => x[1])),
@@ -887,6 +924,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
         ),
       );
     }
+    o.push(X.zuschauen(), X.sendung(), X.publikum(), X.herzen(), X.sendeplan(), X.posts());
     {
       const [ty, wy] = type(),
         L = [
@@ -1188,6 +1226,11 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       document.querySelector('#wall [stroke]')?.removeAttribute('stroke');
       b.setAttribute('stroke', INK);
       b.setAttribute('stroke-width', '2');
+    } else if (t.dataset.w ?? t.dataset.n) {
+      (t.dataset.w ? S.x.words : S.x.night.list).splice(+(t.dataset.w ?? t.dataset.n), 1);
+      const y = scrollY;
+      draw(false);
+      scrollTo({ top: y, behavior: 'instant' });
     } else if (t.dataset.x != null) {
       S.search.list.splice(+t.dataset.x, 1);
       const y = scrollY;
@@ -1202,11 +1245,9 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       draw(false);
       scrollTo({ top: y, behavior: 'instant' });
     } else if (t.dataset.go)
-      document
-        .querySelectorAll('section')
-        [+t.dataset.go].scrollIntoView({
-          behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
-        });
+      document.querySelectorAll('section')[+t.dataset.go].scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+      });
     else if ('mood' in t.dataset) {
       S.mood = ((S.mood || 0) + 1) % S.comments.moods.length;
       const y = scrollY;

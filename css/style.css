@@ -235,7 +235,7 @@ input:focus-visible + .btn {
   z-index: 5;
   inset: 0 0 auto;
   display: flex;
-  gap: 4px;
+  gap: 2.5px;
   padding: 10px 12px;
   pointer-events: none;
 }
@@ -616,4 +616,87 @@ dialog p {
 
 dialog .acts {
   margin-top: 0;
+}
+
+/* Wortmauer */
+.mauer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 12px;
+  background: #c9a79f;
+  border-radius: 8px;
+  box-shadow: 0 7px 0 #8a5a2b;
+}
+.mauer button {
+  flex: var(--g) 1 auto;
+  max-width: 100%;
+  min-height: 50px;
+  padding: 7px 11px;
+  gap: 7px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  box-shadow:
+    inset 0 9px 0 #ffffff4d,
+    inset 0 -7px 0 #0000002e;
+}
+.mauer small {
+  font-size: 14px;
+  opacity: 0.85;
+}
+/* Suchen nach Mitternacht */
+.mond {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  margin-bottom: 12px;
+}
+.nacht {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.nacht li {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 40px;
+  gap: 10px;
+  align-items: center;
+  background: #2c3a9b;
+  border-radius: 10px;
+  padding: 7px 4px 7px 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.nacht b {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  color: var(--sun);
+  font-size: 17px;
+}
+.nacht span {
+  overflow-wrap: anywhere;
+}
+.nacht small {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+}
+.nacht button {
+  all: unset;
+  cursor: pointer;
+  width: 40px;
+  height: 44px;
+  text-align: center;
+  font-size: 22px;
+  line-height: 44px;
+}
+.nacht button:focus-visible {
+  outline: 3px solid #fff;
+  border-radius: 20px;
+}
+
+.install:empty {
+  display: none;
 }

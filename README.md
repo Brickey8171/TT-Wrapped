@@ -6,7 +6,7 @@ Dein Jahr auf TikTok als Rückblick zum Durchwischen. Du wählst deinen TikTok-D
 
 **App öffnen: <https://brickey8171.github.io/TT-Wrapped/>** (sobald GitHub Pages eingerichtet ist)
 
-![Acht Karten aus einem Rückblick mit erfundenen Daten](docs/uebersicht.png)
+![Zwölf Karten aus einem Rückblick mit erfundenen Daten](docs/uebersicht.png)
 
 *Die Bilder zeigen erfundene Beispieldaten.*
 
@@ -14,6 +14,9 @@ Dein Jahr auf TikTok als Rückblick zum Durchwischen. Du wählst deinen TikTok-D
 
 - **Jedes Jahr:** Das Jahr kommt aus deiner Datei. Deckt sie mehrere Jahre ab, kannst du wechseln.
 - **Viele Karten:** gesehene Videos, geschätzte Stunden, Stoßzeit, stärkster Tag, Suchen, Kommentare, meistgesehenes Video, dein TikTok-Mensch, Münzen und dein Typ.
+- **Persönliche Seiten:** dein erstes Video des Jahres, gescrollte Kilometer, dein TikTok-Wochentag, längste Sitzung und längste Pause, besondere Tage, Suchwörter, Suchen nach Mitternacht, gespeicherte Videos, dein ältester Follow und der Vergleich mit dem Vorjahr.
+- **Für Streamer:** Zeit auf Sendung, größter Stream, Herzen und Sendeplan. Wer selbst postet, bekommt eine Seite zu seinen Videos.
+- **Nur was passt:** Fehlen die Daten für eine Karte, wird sie weggelassen.
 - **Alle Formate:** `.zip`, `.json` und `.txt`.
 - **Als App:** lässt sich installieren und läuft nach dem ersten Öffnen ohne Internet.
 - **Zum Teilen:** macht aus der letzten Karte ein Bild. Namen und einzelne Suchen kannst du ausblenden.
@@ -63,7 +66,8 @@ npm test    # prüft das Einlesen und Zählen, ab Node 20
 | --- | --- |
 | `index.html` | Grundgerüst und Sicherheitsregeln |
 | `js/core.js` | liest den Export und berechnet die Statistik |
-| `js/app.js` | Startseite, Karten, Zeichnungen, Texte und Bild |
+| `js/app.js` | Startseite, Grundkarten, Zeichnungen und Bild |
+| `js/karten.js` | persönliche Seiten und Streamer-Seiten |
 | `css/style.css` | Gestaltung |
 | `sw.js` | Offline-Betrieb |
 | `manifest.webmanifest` | Angaben für die Installation |
@@ -77,6 +81,9 @@ Neue Dateien, die offline da sein sollen, gehören in die Liste `DATEIEN` in `sw
 - TikTok liefert keine Wiedergabezeit. Die Stunden sind aus den Abständen zwischen den Videos geschätzt: höchstens 2 Minuten pro Video, und ab 10 Minuten zählt es als Pause.
 - Manche Listen im Export, zum Beispiel Likes, reichen möglicherweise nicht das ganze Jahr zurück.
 - Das Alter eines Videos wird aus seiner ID berechnet.
+- Die gescrollten Kilometer rechnen mit 14 cm pro Video.
+- Das Vorjahr wird nur über Tage verglichen, die aus beiden Jahren in der Datei stecken.
+- Aufrufe, Likes und Schenkende von LIVEs sind die Zahlen aus dem Export, zusammengezählt über alle Streams.
 
 ## Lizenz
 

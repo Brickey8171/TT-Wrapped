@@ -4,7 +4,7 @@ function zufall(start) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-function beispiel(jahr) {
+function beispiel(jahr, streamer = false) {
   const z = zufall(42);
   const zwei = (n) => String(n).padStart(2, '0');
   const text = (d) => d.toISOString().slice(0, 19).replace('T', ' ');
@@ -49,8 +49,23 @@ function beispiel(jahr) {
     const d = new Date(Date.UTC(jahr, 2, 1 + Math.floor(i / 2), 17, i % 60));
     chat.push({ Date: text(d), From: i % 5 < 3 ? 'ziegelfan' : 'mia.beispiel', Content: link(d, 9000) });
   }
+  const extra = streamer ? eigeneLives(jahr, z, text) : {};
   return {
+    ...extra,
     'Profile And Settings': {
+      Following: {
+        Following: [
+          'ziegel.freund',
+          'katzen.tv',
+          'mia.beispiel',
+          'brot.und.zeit',
+          'berg.blick',
+          'nudel.haus',
+        ].map((u, i) => ({
+          Date: `${jahr - 4 + i}-03-0${i + 1} 10:00:00`,
+          UserName: u,
+        })),
+      },
       'Profile Info': { ProfileMap: { userName: 'ziegelfan', displayName: 'Alex' } },
     },
     'Your Activity': {
@@ -77,6 +92,46 @@ function beispiel(jahr) {
   };
 }
 
+// So legt TikTok eigene LIVEs und Beiträge im JSON ab
+function eigeneLives(jahr, z, text) {
+  const titel = ['Wir bauen eine Mauer', 'Fragerunde', 'Katzen & Kekse', 'Spieleabend'];
+  const GoLiveList = Array.from({ length: 24 }, (_, i) => {
+    const a = new Date(Date.UTC(jahr, Math.floor(i / 2), 4 + ((i * 5) % 22), i % 5 ? 18 : 9, 5));
+    const min = 45 + Math.floor(z() * 180);
+    return {
+      LiveStartTime: text(a),
+      LiveEndTime: text(new Date(a.getTime() + min * 6e4)),
+      LiveDuration: `${min} mins`,
+      RoomId: String(7e18 + i),
+      RoomTitle: titel[i % 4],
+      TotalView: String(Math.floor(120 + z() ** 3 * 9000)),
+      TotalLike: String(Math.floor(400 + z() * 6000)),
+      TotalGifter: String(Math.floor(z() * 14)),
+      TotalEarning: '0',
+      MutedList: null,
+    };
+  });
+  const VideoList = Array.from({ length: 31 }, (_, i) => ({
+    Date: `${jahr}-${String(1 + (i % 11)).padStart(2, '0')}-15 12:00:00`,
+    Link: `https://www.tiktokv.com/share/video/${(BigInt(Date.UTC(jahr, i % 11, 15) / 1000) << 32n) + BigInt(i)}/`,
+    Likes: String(Math.floor(z() ** 4 * 5000)),
+  }));
+  const WatchLiveMap = Object.fromEntries(
+    Array.from({ length: 22 }, (_, i) => [
+      String(i),
+      {
+        WatchTime: `${jahr}-${String(1 + (i % 11)).padStart(2, '0')}-08 19:${10 + i}:00`,
+        Comments: null,
+        Questions: null,
+      },
+    ]),
+  );
+  return {
+    'Tiktok Live': { 'Watch Live History': { WatchLiveMap }, 'Go Live History': { GoLiveList } },
+    Post: { 'Recently Deleted Posts': { PostList: null }, Posts: { VideoList } },
+  };
+}
+
 // Dieselben Daten als TXT-Dateien, wahlweise mit deutschen Namen und Beschriftungen
 function alsText(j, deutsch) {
   const w = deutsch
@@ -95,6 +150,7 @@ function alsText(j, deutsch) {
           'Direktnachrichten',
           'Käufe',
           'Profilinformationen',
+          'Folge ich',
         ],
       }
     : {
@@ -112,6 +168,7 @@ function alsText(j, deutsch) {
           'Direct Messages',
           'Purchases',
           'Profile Information',
+          'Following',
         ],
       };
   const a = j['Your Activity'];
@@ -132,6 +189,7 @@ function alsText(j, deutsch) {
       block(g.Date, `Gift Amount: ${g.GiftAmount}`, `${w.name}: ${g.UserName}`),
     ),
     [`${w.name}: ziegelfan\n${w.nick}: Alex`],
+    j['Profile And Settings'].Following.Following.map((f) => block(f.Date, `${w.name}: ${f.UserName}`)),
   ];
   return inhalt.map((t, i) => ({ name: `TikTok/${w.dateien[i]}.txt`, text: `${t.join('\n\n')}\n\n` }));
 }

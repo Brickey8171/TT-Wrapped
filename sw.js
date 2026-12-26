@@ -9,6 +9,7 @@ const DATEIEN = [
   'manifest.webmanifest',
   'css/style.css',
   'js/core.js',
+  'js/karten.js',
   'js/app.js',
   'vendor/jszip.min.js',
   'fonts/dela-gothic-one-latin-400.woff2',

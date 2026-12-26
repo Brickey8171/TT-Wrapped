@@ -41,3 +41,39 @@ test('Wer nichts kommentiert, bekommt die passende Karte', () => {
   delete daten.Comment;
   assert.equal(core.stats(core.fromJSON(daten), 2027).comments.moods[0].k, 'none');
 });
+
+test('Eigene LIVEs und Beiträge werden ausgewertet', () => {
+  const daten = beispiel(2027, true);
+  const liste = daten['Tiktok Live']['Go Live History'].GoLiveList;
+  const { x } = core.stats(core.fromJSON(daten), 2027);
+  assert.equal(x.stream.n, 24);
+  assert.equal(
+    x.stream.view,
+    liste.reduce((s, l) => s + +l.TotalView, 0),
+  );
+  assert.equal(
+    x.stream.min,
+    liste.reduce((s, l) => s + parseInt(l.LiveDuration), 0),
+  );
+  assert.equal(
+    x.stream.plan.flat().reduce((a, b) => a + b, 0),
+    24,
+  );
+  assert.equal(x.posts.n, 31);
+  assert.equal(x.live.n, 22);
+});
+
+test('Ohne eigene LIVEs gibt es keine Streamer-Seiten', () => {
+  const { x } = core.stats(core.fromJSON(beispiel(2027)), 2027);
+  assert.equal(x.stream, undefined);
+  assert.equal(x.posts, undefined);
+});
+
+test('Vorjahr wird nur über denselben Zeitraum verglichen', () => {
+  const o = core.fromJSON(beispiel(2028));
+  const alt = core.fromJSON(beispiel(2027));
+  o.watch = o.watch.concat(alt.watch.filter((r) => r[0].getMonth() >= 9));
+  const { x } = core.stats(o, 2028);
+  assert.deepEqual(x.prev.von, [9, 1]);
+  assert.ok(x.prev.neu < o.watch.length / 2);
+});
