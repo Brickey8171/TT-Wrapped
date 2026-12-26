@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+
+# Echte TikTok-Exporte nie einchecken
+*.zip
+user_data*.json
+TikTok/
+*.txt
+!fonts/LIZENZ-*.txt

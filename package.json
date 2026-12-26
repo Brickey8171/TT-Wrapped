@@ -1,0 +1,11 @@
+{
+  "name": "tt-wrapped",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jahresrückblick aus deinem TikTok-Datenexport, komplett im Browser",
+  "license": "MIT",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node --test tests/*.test.js"
+  }
+}
