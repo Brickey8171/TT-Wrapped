@@ -1,6 +1,6 @@
-<img src="icons/icon-192.png" width="96" alt=""> <img src="icons/instagram.svg" width="96" alt="">
+<img src="icons/icon-192.png" width="96" alt="">
 
-# TT-Wrapped
+# Wrapped für TikTok und Instagram
 
 Dein Jahr auf TikTok oder Instagram als Rückblick zum Durchwischen. Du wählst deinen Datenexport aus, und die App macht daraus Karte für Karte dein persönliches Wrapped.
 
@@ -9,6 +9,10 @@ Dein Jahr auf TikTok oder Instagram als Rückblick zum Durchwischen. Du wählst 
 - **Instagram:** <https://brickey8171.github.io/TT-Wrapped/instagram/>
 
 Im Hauptmenü wählst du aus, welchen Rückblick du willst. Oben auf jeder Seite schaltest du um oder kommst mit dem Haus zurück. Hast du beide Dateien geladen, bleiben beide Rückblicke offen.
+
+![Hauptmenü mit TikTok und Instagram](docs/vorschau.png)
+
+### So sieht es aus
 
 ![Karten aus dem TikTok-Rückblick](docs/uebersicht.png)
 ![Karten aus dem Instagram-Rückblick](docs/instagram.png)
@@ -133,4 +137,4 @@ Neue Dateien, die offline da sein sollen, gehören in die Liste `DATEIEN` in `sw
 
 Der Code steht unter der [MIT-Lizenz](LICENSE). Enthalten sind außerdem [JSZip](vendor/LIZENZ-JSZip.md) sowie die Schriften [Dela Gothic One](fonts/LIZENZ-Dela-Gothic-One.txt) und [Instrument Sans](fonts/LIZENZ-Instrument-Sans.txt) unter ihren eigenen Lizenzen.
 
-TT-Wrapped ist ein privates Projekt. Es gehört nicht zu TikTok, Instagram oder Meta und wird nicht von ihnen unterstützt.
+Das hier ist ein privates Projekt. Es gehört nicht zu TikTok, Instagram oder Meta und wird nicht von ihnen unterstützt.

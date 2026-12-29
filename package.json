@@ -1,8 +1,8 @@
 {
-  "name": "tt-wrapped",
-  "version": "1.0.0",
+  "name": "wrapped",
+  "version": "2.0.0",
   "private": true,
-  "description": "Jahresrückblick aus deinem TikTok-Datenexport, komplett im Browser",
+  "description": "Jahresrückblick aus deinem TikTok- oder Instagram-Datenexport, komplett im Browser",
   "license": "MIT",
   "scripts": {
     "start": "npx --yes serve .",

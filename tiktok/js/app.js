@@ -1,4 +1,4 @@
-// Oberfläche von TT-Wrapped: Startseite, Import, Karten und Bild
+// Oberfläche von TikTok Wrapped: Startseite, Import, Karten und Bild
 {
   const $ = (i) => document.getElementById(i),
     esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),

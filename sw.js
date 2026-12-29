@@ -31,6 +31,8 @@ const DATEIEN = [
   'instagram/js/karten.js',
   'instagram/js/app.js',
   'icons/icon.svg',
+  'icons/tiktok.svg',
+  'icons/tiktok-touch.png',
   'icons/instagram.svg',
   'icons/instagram-touch.png',
   'icons/icon-192.png',

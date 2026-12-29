@@ -9,11 +9,11 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#9ad0f7",
-  "theme_color": "#9ad0f7",
+  "background_color": "#ffdf4d",
+  "theme_color": "#ffdf4d",
   "categories": ["entertainment", "utilities"],
   "shortcuts": [
-    { "name": "TikTok", "url": "tiktok/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "TikTok", "url": "tiktok/", "icons": [{ "src": "icons/tiktok-touch.png", "sizes": "180x180", "type": "image/png" }] },
     { "name": "Instagram", "url": "instagram/", "icons": [{ "src": "icons/instagram-touch.png", "sizes": "180x180", "type": "image/png" }] }
   ],
   "icons": [
@@ -22,7 +22,8 @@
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "docs/start.png", "sizes": "780x1440", "type": "image/png", "form_factor": "narrow", "label": "Startseite" },
-    { "src": "docs/karten.png", "sizes": "780x1440", "type": "image/png", "form_factor": "narrow", "label": "Eine Karte aus dem Rückblick" }
+    { "src": "docs/start.png", "sizes": "780x1440", "type": "image/png", "form_factor": "narrow", "label": "Hauptmenü" },
+    { "src": "docs/karten.png", "sizes": "780x1440", "type": "image/png", "form_factor": "narrow", "label": "Eine Karte aus dem TikTok-Rückblick" },
+    { "src": "docs/karten-instagram.png", "sizes": "780x1440", "type": "image/png", "form_factor": "narrow", "label": "Eine Karte aus dem Instagram-Rückblick" }
   ]
 }
