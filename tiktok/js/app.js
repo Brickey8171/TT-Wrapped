@@ -1371,7 +1371,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
   }
 
   // PWA: offline nutzbar und installierbar
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
   addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     ask = e;

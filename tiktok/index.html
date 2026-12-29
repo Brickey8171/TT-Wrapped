@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Der Browser blockiert damit jede Verbindung zu fremden Servern. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>TikTok Wrapped – dein Jahr auf TikTok</title>
+    <meta
+      name="description"
+      content="Mach aus deinem TikTok-Datenexport einen Jahresrückblick. Läuft komplett auf deinem Gerät, nichts wird hochgeladen."
+    />
+    <meta name="theme-color" content="#9ad0f7" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Wrapped" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="TikTok Wrapped – dein Jahr auf TikTok" />
+    <meta
+      property="og:description"
+      content="Datei auswählen, durchwischen, teilen. Nichts wird hochgeladen."
+    />
+    <meta property="og:url" content="https://brickey8171.github.io/TT-Wrapped/tiktok/" />
+    <meta property="og:image" content="https://brickey8171.github.io/TT-Wrapped/docs/tiktok-vorschau.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="bar" aria-hidden="true"></div>
+    <main id="app">
+      <noscript
+        >TT-Wrapped braucht JavaScript, weil deine Datei direkt in deinem Browser ausgewertet wird.</noscript
+      >
+    </main>
+    <input
+      type="file"
+      id="file"
+      multiple
+      accept=".zip,.json,.txt,application/zip,application/json,text/plain"
+      tabindex="-1"
+      aria-label="TikTok-Datei"
+    />
+    <dialog id="pic">
+      <img alt="Deine Wrapped-Karte" />
+      <p>Dein Bild ist fertig.</p>
+      <div class="acts">
+        <button id="save">Speichern oder teilen</button><button id="shut" class="lite">Schließen</button>
+      </div>
+    </dialog>
+    <script src="../vendor/jszip.min.js"></script>
+    <script src="../js/gemeinsam.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/karten.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

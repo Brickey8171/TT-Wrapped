@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const core = require('../js/core.js');
+const core = require('../tiktok/js/core.js');
 const { beispiel, alsText } = require('./beispieldaten.js');
 
 const englisch = (dateien) => {

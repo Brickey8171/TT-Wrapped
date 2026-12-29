@@ -7,11 +7,14 @@ const WARTEN = 3000;
 const DATEIEN = [
   './',
   'manifest.webmanifest',
-  'css/style.css',
+  'css/menue.css',
   'js/gemeinsam.js',
-  'js/core.js',
-  'js/karten.js',
-  'js/app.js',
+  'js/menue.js',
+  'tiktok/',
+  'tiktok/css/style.css',
+  'tiktok/js/core.js',
+  'tiktok/js/karten.js',
+  'tiktok/js/app.js',
   'vendor/jszip.min.js',
   'fonts/dela-gothic-one-latin-400.woff2',
   'fonts/dela-gothic-one-latin-ext-400.woff2',
@@ -54,8 +57,8 @@ self.addEventListener('fetch', (e) => {
 
 async function antwort(e) {
   const cache = await caches.open(CACHE);
-  const suche =
-    e.request.mode !== 'navigate' ? e.request : /\/instagram\//.test(e.request.url) ? 'instagram/' : './';
+  const seite = /\/(tiktok|instagram)\//.exec(e.request.url)?.[1];
+  const suche = e.request.mode === 'navigate' ? (seite ? `${seite}/` : './') : e.request;
   const gespeichert = await cache.match(suche, { ignoreSearch: true });
   const netz = fetch(e.request, { cache: 'no-cache' }).then(async (r) => {
     if (r.ok && gespeichert) await cache.put(suche, r.clone());

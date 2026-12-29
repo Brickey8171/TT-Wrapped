@@ -782,3 +782,7 @@ dialog .acts {
 .red .streamer[aria-pressed='true'] {
   background: var(--ink);
 }
+
+.wechsel .haus {
+  padding: 0 11px;
+}

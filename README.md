@@ -4,10 +4,11 @@
 
 Dein Jahr auf TikTok oder Instagram als Rückblick zum Durchwischen. Du wählst deinen Datenexport aus, und die App macht daraus Karte für Karte dein persönliches Wrapped.
 
-- **TikTok:** <https://brickey8171.github.io/TT-Wrapped/>
+- **Hauptmenü:** <https://brickey8171.github.io/TT-Wrapped/>
+- **TikTok:** <https://brickey8171.github.io/TT-Wrapped/tiktok/>
 - **Instagram:** <https://brickey8171.github.io/TT-Wrapped/instagram/>
 
-Oben auf der Seite schaltest du zwischen beiden um. Hast du beide Dateien geladen, bleiben beide Rückblicke offen.
+Im Hauptmenü wählst du aus, welchen Rückblick du willst. Oben auf jeder Seite schaltest du um oder kommst mit dem Haus zurück. Hast du beide Dateien geladen, bleiben beide Rückblicke offen.
 
 ![Karten aus dem TikTok-Rückblick](docs/uebersicht.png)
 ![Karten aus dem Instagram-Rückblick](docs/instagram.png)
@@ -85,7 +86,7 @@ Instagram ändert die Namen in diesem Menü ab und zu.
 3. Wähle bei **Source** „Deploy from a branch“, dann `main` und `/ (root)`, und speichere.
 4. Nach ein paar Minuten ist die Seite unter `https://DEIN-NAME.github.io/TT-Wrapped/` erreichbar.
 
-Heißt dein Konto oder Repo anders, passe die Adressen bei `og:url` und `og:image` in beiden `index.html` und die Links oben an.
+Heißt dein Konto oder Repo anders, passe die Adressen bei `og:url` und `og:image` in allen drei `index.html` und die Links oben an.
 
 ## Entwickeln
 
@@ -98,8 +99,8 @@ npm test    # prüft das Einlesen und Zählen, ab Node 20
 
 | Pfad | Inhalt |
 | --- | --- |
-| `index.html`, `js/`, `css/` | TikTok |
-| `instagram/` | Instagram, gleich aufgebaut |
+| `index.html`, `js/menue.js`, `css/menue.css` | Hauptmenü |
+| `tiktok/`, `instagram/` | die beiden Rückblicke, gleich aufgebaut |
 | `js/gemeinsam.js` | Umschalter und Merken der Auswertung |
 | `…/js/core.js` | liest den Export und berechnet die Statistik |
 | `…/js/app.js`, `…/js/karten.js` | Startseite, Import, Karten und Zeichnungen |
