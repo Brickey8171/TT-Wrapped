@@ -717,3 +717,49 @@ dialog .acts {
   gap: 10px;
   max-width: none;
 }
+
+/* Umschalter TikTok / Instagram */
+.wechsel {
+  display: inline-flex;
+  gap: 3px;
+  margin-bottom: 14px;
+  padding: 3px;
+  background: #fff;
+  border-radius: 9px;
+  box-shadow: 0 4px 0 #0003;
+  font-size: 16px;
+}
+.wechsel > * {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 7px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wechsel b {
+  background: var(--ink);
+  color: #fff;
+}
+#wall {
+  flex-basis: 230px;
+  height: 230px;
+}
+@media (min-width: 900px) {
+  #wall {
+    height: 100vh;
+  }
+}
+#wl {
+  flex-basis: 110px;
+  height: 110px;
+}
+@media (min-width: 900px) {
+  #wl {
+    height: 100vh;
+  }
+}
+.red .streamer[aria-pressed='true'] {
+  background: var(--ink);
+}

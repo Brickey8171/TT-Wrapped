@@ -71,6 +71,8 @@
             ? tr('Your latest search', 'Deine letzte Suche')
             : n[lang] || n;
   const toggle = () => `<button class="lite" data-lang>${tr('Auf Deutsch', 'In English')}</button>`;
+  const { umschalter, merken, holen, vergessen } = gemeinsam('tiktok');
+  let fertig = {}; // Auswertung pro Jahr
   let S = null,
     hide = (() => {
       try {
@@ -280,7 +282,7 @@
 <li>${ic(I.phone)}<div><b>${tr('Everything happens on your device', 'Alles passiert auf deinem Gerät')}</b><p>${tr('Your browser opens the file and does all the counting.', 'Dein Browser öffnet die Datei und zählt alles selbst.')}</p></div></li>
 <li>${ic(I.nocloud)}<div><b>${tr('Nothing gets uploaded', 'Nichts wird hochgeladen')}</b><p>${tr('Your file isn’t sent to any server. After the first visit, it even works without internet.', 'Deine Datei geht an keinen Server. Nach dem ersten Öffnen läuft alles sogar ohne Internet.')}</p></div></li>
 <li>${ic(I.eye)}<div><b>${tr('Nobody else sees it', 'Niemand sonst sieht es')}</b><p>${tr('Not even the person who sent you this page.', 'Auch nicht die Person, die dir diese Seite geschickt hat.')}</p></div></li>
-<li>${ic(I.bin)}<div><b>${tr('Close the page and it’s gone', 'Seite zu, Daten weg')}</b><p>${tr('Only your language and the Streamer setting are remembered.', 'Gemerkt werden nur deine Sprache und die Streamer-Einstellung.')}</p></div></li></ul>`;
+<li>${ic(I.bin)}<div><b>${tr('Close the window and it’s gone', 'Fenster zu, Daten weg')}</b><p>${tr('Only your language and the Streamer setting are remembered.', 'Gemerkt werden nur deine Sprache und die Streamer-Einstellung.')}</p></div></li></ul>`;
   const importer = (
     home,
   ) => `<div class="acts"><label for="file" class="btn" data-pick role="button" tabindex="0">${ic(I.up)}${tr('Choose your TikTok file', 'TikTok-Datei wählen')}</label></div><p id="msg" role="status"></p><p class="hint">${tr('.zip, .json or .txt', '.zip, .json oder .txt')}</p><p class="safe">${ic(I.lock)}<span>${tr('Runs on your device. Nothing gets uploaded.', 'Läuft auf deinem Gerät. Nichts wird hochgeladen.')}</span></p>
@@ -545,7 +547,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
     return (
       sec(
         'sky',
-        `<h1>${tr(`Make your TikTok Wrapped`, `Mach dein TikTok Wrapped`)}</h1><p>${tr('Turn your TikTok data export into a year in review, one card at a time.', 'Mach aus deinen TikTok-Daten einen Jahresrückblick, Karte für Karte.')}</p>${importer(true)}`,
+        `${umschalter()}<h1>${tr(`Make your TikTok Wrapped`, `Mach dein TikTok Wrapped`)}</h1><p>${tr('Turn your TikTok data export into a year in review, one card at a time.', 'Mach aus deinen TikTok-Daten einen Jahresrückblick, Karte für Karte.')}</p>${importer(true)}`,
         scene(
           'wl',
           tr('A half-built brick wall with a cat on top', 'Eine halbfertige Ziegelmauer mit einer Katze'),
@@ -592,7 +594,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
     o.push(
       sec(
         'sky',
-        `<h1>${ich() ? tr(`${esc(s.name)}’s ${s.year} on TikTok`, `${esc(s.name)}: dein ${s.year} auf TikTok`) : tr(`Your ${s.year} on TikTok`, `Dein ${s.year} auf TikTok`)}</h1><p>${all ? tr(`You watched something every single day from ${day(s.from)} to ${day(s.days.length - 1)}.`, `Vom ${day(s.from)} bis zum ${day(s.days.length - 1)} hast du jeden einzelnen Tag etwas geschaut.`) : tr(`You watched on ${N(s.on)} of ${N(s.span)} days, with a best run of ${pl(s.streak, 'day')} in a row.`, `Du warst an ${N(s.on)} von ${N(s.span)} Tagen da. Deine längste Serie: ${pl(s.streak, 'day')} am Stück.`)}</p><p id="read" aria-live="polite">${tr('One brick is one day. Darker means more videos. Tap one.', 'Ein Ziegel ist ein Tag. Je dunkler, desto mehr Videos. Tipp einen an.')}</p><p class="knopf">${toggle()} ${streamer()}</p>`,
+        `${umschalter()}<h1>${ich() ? tr(`${esc(s.name)}’s ${s.year} on TikTok`, `${esc(s.name)}: dein ${s.year} auf TikTok`) : tr(`Your ${s.year} on TikTok`, `Dein ${s.year} auf TikTok`)}</h1><p>${all ? tr(`You watched something every single day from ${day(s.from)} to ${day(s.days.length - 1)}.`, `Vom ${day(s.from)} bis zum ${day(s.days.length - 1)} hast du jeden einzelnen Tag etwas geschaut.`) : tr(`You watched on ${N(s.on)} of ${N(s.span)} days, with a best run of ${pl(s.streak, 'day')} in a row.`, `Du warst an ${N(s.on)} von ${N(s.span)} Tagen da. Deine längste Serie: ${pl(s.streak, 'day')} am Stück.`)}</p><p id="read" aria-live="polite">${tr('One brick is one day. Darker means more videos. Tap one.', 'Ein Ziegel ist ein Tag. Je dunkler, desto mehr Videos. Tipp einen an.')}</p><p class="knopf">${toggle()} ${streamer()}</p>`,
         scene(
           'wall',
           tr(
@@ -995,7 +997,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       o.push(
         sec(
           'sky',
-          `${tr(`<h2>Make another one</h2>`, `<h2>Mach noch eins</h2>`)}${(s.others || []).length ? `<p>${tr('Your file also covers', 'In deiner Datei steckt auch')} ${s.others.map((y) => `<button class="lite" data-year="${y}">${y}</button>`).join(' ')}</p>` : ''}${importer(false)}<details><summary>${tr('How this was counted', 'So wurde gezählt')}</summary>${tr(`<p>A video counts each time it appears in the watch history, even if you swiped past. ${N(s.uniq)} of them were different. Times use this device’s time zone.</p><p>TikTok doesn’t export watch time. Hours are estimated from the gap between videos: at most 2 minutes each, and gaps over 10 minutes count as a break.</p><p>TikTok may only include your most recent likes. A video’s age comes from the date built into its ID. A brick is 6.5 cm high.</p>`, `<p>Ein Video zählt jedes Mal, wenn es im Wiedergabeverlauf steht, auch wenn du weitergewischt hast. ${N(s.uniq)} davon waren verschieden. Die Uhrzeiten richten sich nach der Zeitzone dieses Geräts.</p><p>TikTok liefert keine Wiedergabezeit. Die Stunden sind aus den Abständen zwischen den Videos geschätzt: höchstens 2 Minuten pro Video, und ab 10 Minuten zählt es als Pause.</p><p>TikTok liefert möglicherweise nur die neuesten Likes. Das Alter eines Videos steckt in seiner ID. Ein Ziegel ist 6,5 cm hoch.</p>`)}</details>`,
+          `${umschalter()}${tr(`<h2>Make another one</h2>`, `<h2>Mach noch eins</h2>`)}${(s.others || []).length ? `<p>${tr('Your file also covers', 'In deiner Datei steckt auch')} ${s.others.map((y) => `<button class="lite" data-year="${y}">${y}</button>`).join(' ')}</p>` : ''}${importer(false)}<details><summary>${tr('How this was counted', 'So wurde gezählt')}</summary>${tr(`<p>A video counts each time it appears in the watch history, even if you swiped past. ${N(s.uniq)} of them were different. Times use this device’s time zone.</p><p>TikTok doesn’t export watch time. Hours are estimated from the gap between videos: at most 2 minutes each, and gaps over 10 minutes count as a break.</p><p>TikTok may only include your most recent likes. A video’s age comes from the date built into its ID. A brick is 6.5 cm high.</p>`, `<p>Ein Video zählt jedes Mal, wenn es im Wiedergabeverlauf steht, auch wenn du weitergewischt hast. ${N(s.uniq)} davon waren verschieden. Die Uhrzeiten richten sich nach der Zeitzone dieses Geräts.</p><p>TikTok liefert keine Wiedergabezeit. Die Stunden sind aus den Abständen zwischen den Videos geschätzt: höchstens 2 Minuten pro Video, und ab 10 Minuten zählt es als Pause.</p><p>TikTok liefert möglicherweise nur die neuesten Likes. Das Alter eines Videos steckt in seiner ID. Ein Ziegel ist 6,5 cm hoch.</p>`)}</details><p><button class="lite" data-weg>${tr('Clear my data now', 'Meine Daten jetzt löschen')}</button></p>`,
           scene(
             'end',
             tr('A cat beside a small pile of bricks', 'Eine Katze neben ein paar Ziegeln'),
@@ -1017,6 +1019,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
     $('pic').querySelector('img').alt = tr('Your Wrapped card', 'Deine Wrapped-Karte');
     $('file').setAttribute('aria-label', tr('TikTok export file', 'TikTok-Datei'));
     $('app').innerHTML = S ? cards() : landing();
+    if (S) merken(S.year, fertig);
     const E = [...document.querySelectorAll('section')];
     $('bar').innerHTML = S ? E.map(() => '<i></i>').join('') : '';
     const B = [...$('bar').children];
@@ -1067,11 +1070,23 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       if (m) m.textContent = t;
     },
     tick = () => new Promise((r) => setTimeout(r, 40));
-  function show(y) {
-    const ys = years(raw);
-    S = stats(raw, y);
-    S.others = ys.filter((k) => k != y);
+  function zeige(y) {
+    S = fertig[y];
+    S.others = Object.keys(fertig)
+      .map(Number)
+      .filter((k) => k != y)
+      .sort((a, b) => b - a);
     draw();
+  }
+  // Alle Jahre gleich auswerten, damit man später ohne die Datei wechseln kann
+  async function auswerten() {
+    fertig = {};
+    for (const y of years(raw).slice(0, 12)) {
+      fertig[y] = stats(raw, y);
+      await tick();
+    }
+    raw = null;
+    zeige(Math.max(...Object.keys(fertig)));
   }
   async function load(files) {
     try {
@@ -1116,6 +1131,13 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
               ),
             );
           }
+          if (Object.keys(z.files).some((n) => /(^|\/)your_instagram_activity\//.test(n)))
+            throw Error(
+              tr(
+                'That’s an Instagram export. Tap Instagram at the top, then choose it there.',
+                'Das ist ein Instagram-Export. Tippe oben auf Instagram und wähle ihn dort aus.',
+              ),
+            );
           for (const e of Object.values(z.files))
             if (!e.dir && !/__MACOSX/.test(e.name)) await take(e.name, () => e.async('string'));
         } else
@@ -1141,7 +1163,7 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
             'In dieser Datei ist kein Wiedergabeverlauf. Fordere sie bei TikTok noch einmal an und wähle alle Daten aus.',
           ),
         );
-      show(years(raw)[0]);
+      await auswerten();
     } catch (e) {
       say(
         e instanceof SyntaxError
@@ -1299,8 +1321,13 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       const y = scrollY;
       draw(false);
       scrollTo({ top: y, behavior: 'instant' });
-    } else if (t.dataset.year) show(+t.dataset.year);
-    else if (t.closest('[data-install]')) {
+    } else if (t.dataset.year) zeige(+t.dataset.year);
+    else if ('weg' in t.dataset) {
+      vergessen();
+      fertig = {};
+      S = null;
+      draw();
+    } else if (t.closest('[data-install]')) {
       ask?.prompt();
       ask = null;
       fillInstall();
@@ -1335,7 +1362,13 @@ ${home ? `<div class="acts"><button class="lite" data-go="1">${tr('How to get yo
       });
     }
   });
-  draw();
+  {
+    const d = holen();
+    if (d) {
+      fertig = d.jahre;
+      zeige(d.jahr);
+    } else draw();
+  }
 
   // PWA: offline nutzbar und installierbar
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

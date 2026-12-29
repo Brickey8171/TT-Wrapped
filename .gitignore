@@ -1,9 +1,14 @@
 node_modules/
 .DS_Store
 
-# Echte TikTok-Exporte nie einchecken
+# Echte Exporte nie einchecken
 *.zip
 user_data*.json
 TikTok/
 *.txt
 !fonts/LIZENZ-*.txt
+your_instagram_activity/
+connections/
+personal_information/
+logged_information/
+security_and_login_information/

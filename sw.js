@@ -1,13 +1,14 @@
 // Service Worker: hält alle Dateien der App offline bereit.
 // Online wird immer zuerst die neue Version geladen, deshalb muss hier
 // bei Änderungen keine Versionsnummer erhöht werden.
-// Deine TikTok-Datei kommt hier nie vorbei.
+// Deine Datei kommt hier nie vorbei.
 const CACHE = 'tt-wrapped';
 const WARTEN = 3000;
 const DATEIEN = [
   './',
   'manifest.webmanifest',
   'css/style.css',
+  'js/gemeinsam.js',
   'js/core.js',
   'js/karten.js',
   'js/app.js',
@@ -20,7 +21,15 @@ const DATEIEN = [
   'fonts/instrument-sans-latin-ext-400.woff2',
   'fonts/instrument-sans-latin-ext-600.woff2',
   'fonts/instrument-sans-latin-ext-700.woff2',
+  'instagram/',
+  'instagram/css/style.css',
+  'instagram/js/zip.js',
+  'instagram/js/core.js',
+  'instagram/js/karten.js',
+  'instagram/js/app.js',
   'icons/icon.svg',
+  'icons/instagram.svg',
+  'icons/instagram-touch.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
@@ -45,7 +54,8 @@ self.addEventListener('fetch', (e) => {
 
 async function antwort(e) {
   const cache = await caches.open(CACHE);
-  const suche = e.request.mode === 'navigate' ? './' : e.request;
+  const suche =
+    e.request.mode !== 'navigate' ? e.request : /\/instagram\//.test(e.request.url) ? 'instagram/' : './';
   const gespeichert = await cache.match(suche, { ignoreSearch: true });
   const netz = fetch(e.request, { cache: 'no-cache' }).then(async (r) => {
     if (r.ok && gespeichert) await cache.put(suche, r.clone());
